@@ -9,9 +9,7 @@ import 'package:latlong2/latlong.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
 import '../../core/map_tiles.dart';
-import '../../core/widgets/street_placeholder_layer.dart';
 import '../../core/theme.dart';
-import '../../core/tile_cache.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/hold_to_confirm_button.dart';
 import '../../core/widgets/pulsing_marker.dart';
@@ -41,7 +39,6 @@ class RunTrackerScreen extends StatefulWidget {
 }
 
 class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProviderStateMixin {
-  final _tiles = CachedTileProvider();
   late final RunSession _session = RunSession(mode: widget.mode, route: widget.route, targetM: widget.targetM);
   final _map = MapController();
   late final _mover = MapAnimator(this, _map);
@@ -214,8 +211,7 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
               },
             ),
             children: [
-              const StreetPlaceholderLayer(),
-              appTileLayer(context, _tiles),
+              const AppTileLayer(),
               PolylineLayer(polylines: [..._routeLines(s), ..._trailLines()]),
               if (pos != null)
                 MarkerLayer(markers: [

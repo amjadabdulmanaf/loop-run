@@ -47,6 +47,9 @@ class TileSources extends ChangeNotifier {
 
   TileSource get current => sources[_index];
 
+  /// Bumped when the layer should be rebuilt from scratch (retry, probe result).
+  int generation = 0;
+
   static List<TileSource> _build() => [
         if (hasCartoKey) ...[
           const TileSource(
@@ -114,6 +117,7 @@ class TileSources extends ChangeNotifier {
 
   /// Start over from the preferred source.
   void retry() {
+    generation++;
     _index = 0;
     _failures = 0;
     _hadSuccess = false;
@@ -124,6 +128,7 @@ class TileSources extends ChangeNotifier {
 
   /// Jump straight to a source (used by the startup probe).
   void select(int index, {required bool working}) {
+    if (index != _index) generation++;
     _index = index;
     _failures = 0;
     _hadSuccess = working;

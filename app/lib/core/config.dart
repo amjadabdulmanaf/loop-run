@@ -12,7 +12,8 @@ const String apiBaseUrl = String.fromEnvironment(
 /// Without it (or if CARTO fails) the app uses OpenStreetMap tiles, darkened on-device.
 const String cartoKey = String.fromEnvironment('CARTO_KEY');
 const bool hasCartoKey = cartoKey != '';
-const String userAgentPackageName = 'com.looprun.app';
+/// Sent to tile servers in the User-Agent (must match the real Android applicationId).
+const String userAgentPackageName = 'com.amjad.looprun.looprun';
 
 /// Pace used for the "estimated time" preview (seconds per km).
 const int runPaceSPerKm = 360;

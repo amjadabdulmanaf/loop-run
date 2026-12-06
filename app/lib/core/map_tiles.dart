@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 
@@ -22,23 +24,71 @@ const ColorFilter _grayRoads = ColorFilter.matrix(<double>[
 Widget grayRoadsTileBuilder(BuildContext context, Widget tileWidget, TileImage tile) =>
     ColorFiltered(colorFilter: _grayRoads, child: tileWidget);
 
-/// The one tile layer used by every map in the app. Rebuilds itself when
-/// [TileSources] falls back to another server.
-/// Retina screens get sharper tiles by loading one zoom level deeper
-/// (flutter_map "simulated" retina), so no special @2x tiles are needed.
-Widget appTileLayer(BuildContext context, TileProvider provider) => ListenableBuilder(
-      listenable: TileSources.instance,
-      builder: (context, _) {
-        final s = TileSources.instance.current;
-        return TileLayer(
-          key: ValueKey(s.id),
-          urlTemplate: s.urlTemplate,
-          subdomains: s.subdomains,
-          retinaMode: RetinaMode.isHighDensity(context),
-          userAgentPackageName: userAgentPackageName,
-          tileProvider: provider,
-          maxNativeZoom: s.maxNativeZoom,
-          tileBuilder: s.darken ? grayRoadsTileBuilder : null,
-        );
-      },
+/// The one tile layer used by every map in the app.
+///
+/// Uses flutter_map's standard [NetworkTileProvider], which includes a
+/// persistent on-disk tile cache (so viewed areas keep working offline).
+/// Tile errors are reported to [TileSources], which falls back to another
+/// server if the current one keeps refusing; the layer then rebuilds itself.
+/// Retina screens get sharper tiles by loading one zoom level deeper.
+class AppTileLayer extends StatefulWidget {
+  const AppTileLayer({super.key});
+
+  @override
+  State<AppTileLayer> createState() => _AppTileLayerState();
+}
+
+class _AppTileLayerState extends State<AppTileLayer> {
+  NetworkTileProvider? _provider;
+  String? _providerKey;
+  int _logged = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    TileSources.instance.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    TileSources.instance.removeListener(_changed);
+    super.dispose(); // the TileLayer disposes its provider itself
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  void _onTileError(String sourceId, Object error) {
+    final http = error is NetworkImageLoadException ? error : null;
+    final reason = http != null
+        ? 'HTTP ${http.statusCode} from ${http.uri.host}'
+        : 'network error (${error.runtimeType})';
+    if (_logged++ < 5) debugPrint('[tiles] $sourceId tile failed: $error');
+    TileSources.instance.reportFailure(sourceId, httpStatus: http?.statusCode, reason: reason);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sources = TileSources.instance;
+    final s = sources.current;
+    final key = '${s.id}#${sources.generation}';
+    if (_providerKey != key || _provider == null) {
+      // A new TileLayer (new key) disposes the old one together with its provider.
+      _provider = NetworkTileProvider(attemptDecodeOfHttpErrorResponses: false);
+      _providerKey = key;
+    }
+    return TileLayer(
+      key: ValueKey(key),
+      urlTemplate: s.urlTemplate,
+      subdomains: s.subdomains,
+      retinaMode: RetinaMode.isHighDensity(context),
+      userAgentPackageName: userAgentPackageName,
+      tileProvider: _provider,
+      maxNativeZoom: s.maxNativeZoom,
+      evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
+      errorTileCallback: (tile, error, stackTrace) => _onTileError(s.id, error),
+      tileBuilder: s.darken ? grayRoadsTileBuilder : null,
     );
+  }
+}

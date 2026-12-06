@@ -12,7 +12,6 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
 import '../../core/map_tiles.dart';
-import '../../core/widgets/street_placeholder_layer.dart';
 import '../../core/theme.dart';
 import '../../core/tile_cache.dart';
 import '../../core/tile_sources.dart';
@@ -43,7 +42,6 @@ class RoutePlannerScreen extends StatefulWidget {
 }
 
 class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProviderStateMixin {
-  final _tiles = CachedTileProvider();
   final _map = MapController();
   late final _mover = MapAnimator(this, _map);
   final _api = ApiClient();
@@ -392,8 +390,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
             },
           ),
           children: [
-            const StreetPlaceholderLayer(),
-            appTileLayer(context, _tiles),
+            const AppTileLayer(),
             AnimatedBuilder(
               animation: _reveal,
               builder: (_, __) => PolylineLayer(polylines: _polylines()),

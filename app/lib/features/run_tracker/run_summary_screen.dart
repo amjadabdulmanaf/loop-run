@@ -11,8 +11,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/map_tiles.dart';
-import '../../core/widgets/street_placeholder_layer.dart';
-import '../../core/tile_cache.dart';
 import '../../core/widgets/animated_loop_logo.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/gradient_action_button.dart';
@@ -30,7 +28,6 @@ class RunSummaryScreen extends StatefulWidget {
 }
 
 class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerProviderStateMixin {
-  final _tiles = CachedTileProvider();
   late final Future<ActivityDetail?> _detail = RunDatabase.instance.getActivity(widget.activityId);
   late final AnimationController _reveal =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
@@ -212,8 +209,7 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
           ),
           children: [
-            const StreetPlaceholderLayer(),
-            appTileLayer(context, _tiles),
+            const AppTileLayer(),
             if (route.length >= 2)
               PolylineLayer(polylines: [
                 Polyline(points: route, strokeWidth: 4, color: AppColors.textSecondary.withValues(alpha: 0.35)),
