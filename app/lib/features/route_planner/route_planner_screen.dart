@@ -662,7 +662,19 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
                 ),
               ),
               const SizedBox(height: 10),
-              Text(TileSources.instance.current.attribution, style: AppText.body(color: AppColors.textSecondary, size: 10)),
+              // Always one line: shrinks slightly on narrow screens instead of wrapping.
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    TileSources.instance.current.attribution,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: AppText.body(color: AppColors.textSecondary, size: 10),
+                  ),
+                ),
+              ),
             ]),
           ),
         ),

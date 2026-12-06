@@ -55,14 +55,14 @@ class TileSources extends ChangeNotifier {
           const TileSource(
             id: 'carto',
             urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=$cartoKey',
-            attribution: '© OpenStreetMap contributors  © CARTO  · routes: openrouteservice',
+            attribution: '© OpenStreetMap contributors · © CARTO · Routes: openrouteservice',
             allowPrefetch: true,
             maxNativeZoom: 20,
           ),
           const TileSource(
             id: 'carto-legacy',
             urlTemplate: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key=$cartoKey',
-            attribution: '© OpenStreetMap contributors  © CARTO  · routes: openrouteservice',
+            attribution: '© OpenStreetMap contributors · © CARTO · Routes: openrouteservice',
             allowPrefetch: true,
             maxNativeZoom: 20,
           ),
@@ -70,14 +70,14 @@ class TileSources extends ChangeNotifier {
         const TileSource(
           id: 'osm',
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          attribution: '© OpenStreetMap contributors  · routes: openrouteservice',
+          attribution: '© OpenStreetMap contributors · Routes: openrouteservice',
           darken: true,
         ),
         const TileSource(
           id: 'osm-hot',
           urlTemplate: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
           subdomains: ['a', 'b', 'c'],
-          attribution: '© OpenStreetMap contributors, Tiles HOT/OSM France  · routes: openrouteservice',
+          attribution: '© OpenStreetMap contributors · Tiles: OSM France · Routes: openrouteservice',
           darken: true,
         ),
       ];
