@@ -460,7 +460,14 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
   @override
   Widget build(BuildContext context) {
     final selColor = AppColors.routeColors[_selected % AppColors.routeColors.length];
-    return Scaffold(
+    // System back while the loop picker is open returns to the planner
+    // (same as the in-app back arrow) instead of closing the app.
+    return PopScope(
+      canPop: _options.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _options.isNotEmpty) _back();
+      },
+      child: Scaffold(
       body: Stack(children: [
         FlutterMap(
           mapController: _map,
@@ -562,6 +569,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
           child: KeyedSubtree(key: _panelKey, child: _panel(context)),
         ),
       ]),
+      ),
     );
   }
 
