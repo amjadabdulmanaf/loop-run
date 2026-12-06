@@ -12,6 +12,7 @@ import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/map_tiles.dart';
 import '../../core/widgets/animated_loop_logo.dart';
+import '../../core/widgets/confirm_delete.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/gradient_action_button.dart';
 import '../../data/run_database.dart';
@@ -39,6 +40,18 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
   }
 
   void _done() => Navigator.of(context).popUntil((r) => r.isFirst);
+
+  Future<void> _delete() async {
+    if (!await confirmDeleteActivity(context)) return;
+    await RunDatabase.instance.deleteActivity(widget.activityId);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Activity deleted')));
+    if (widget.celebrate) {
+      _done();
+    } else {
+      Navigator.of(context).pop(true); // history refreshes its list
+    }
+  }
 
   bool _sharing = false;
 
@@ -141,18 +154,27 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
           ]),
         ),
       ]),
-      if (d.points.length >= 2)
-        Positioned(
-          top: MediaQuery.of(context).padding.top + 8,
-          right: 16,
-          child: GlassIconButton(
-            tooltip: 'Export GPX',
-            onTap: () => _shareGpx(d),
-            child: _sharing
-                ? const AnimatedLoopLogo(size: 22, repeat: true)
-                : const Icon(Icons.ios_share_rounded, size: 20, color: AppColors.textPrimary),
-          ).animate().fadeIn(delay: 600.ms).scaleXY(begin: 0.6, end: 1, curve: Curves.easeOutBack),
-        ),
+      Positioned(
+        top: MediaQuery.of(context).padding.top + 8,
+        right: 16,
+        child: Row(children: [
+          if (d.points.length >= 2) ...[
+            GlassIconButton(
+              tooltip: 'Export GPX',
+              onTap: () => _shareGpx(d),
+              child: _sharing
+                  ? const AnimatedLoopLogo(size: 22, repeat: true)
+                  : const Icon(Icons.ios_share_rounded, size: 20, color: AppColors.textPrimary),
+            ),
+            const SizedBox(width: 10),
+          ],
+          GlassIconButton(
+            tooltip: 'Delete activity',
+            onTap: _delete,
+            child: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.coral),
+          ),
+        ]).animate().fadeIn(delay: 600.ms).scaleXY(begin: 0.6, end: 1, curve: Curves.easeOutBack),
+      ),
       Positioned(
         top: MediaQuery.of(context).padding.top + 8,
         left: 16,

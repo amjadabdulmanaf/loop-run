@@ -26,6 +26,19 @@ class LocationService {
     }
   }
 
+  /// The OS's cached last fix (instant, may be minutes old). Null if none or
+  /// no permission yet; never prompts.
+  static Future<LatLng?> lastKnown() async {
+    try {
+      final perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return null;
+      final p = await Geolocator.getLastKnownPosition();
+      return p == null ? null : LatLng(p.latitude, p.longitude);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Asks for permission if needed and returns the current position.
   static Future<LatLng> current() async {
     await ensurePermission();

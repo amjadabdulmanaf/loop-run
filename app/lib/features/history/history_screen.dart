@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/animated_loop_logo.dart';
+import '../../core/widgets/confirm_delete.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../data/run_database.dart';
 import '../run_tracker/run_summary_screen.dart';
@@ -45,25 +46,52 @@ class _HistoryScreenState extends State<HistoryScreen> {
     );
   }
 
-  Future<bool> _confirmDelete() async {
+  Future<bool> _confirmDelete() => confirmDeleteActivity(context);
+
+  Future<void> _delete(ActivityRecord a) async {
+    if (!await _confirmDelete()) return;
+    await RunDatabase.instance.deleteActivity(a.id);
+    if (!mounted) return;
+    setState(() => _items?.remove(a));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Activity deleted')));
+  }
+
+  /// Long-press menu on an activity.
+  void _showActions(ActivityRecord a) {
     HapticFeedback.mediumImpact();
-    return await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: AppColors.surface,
-            title: Text('Delete activity?', style: AppText.display(22)),
-            content: Text('This can\'t be undone.', style: AppText.body()),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppColors.coral),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Delete'),
-              ),
-            ],
-          ),
-        ) ??
-        false;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 40, height: 4,
+              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              leading: const Icon(Icons.open_in_new_rounded, color: AppColors.textPrimary),
+              title: Text('Open', style: AppText.body(size: 16)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _open(a);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded, color: AppColors.coral),
+              title: Text('Delete activity', style: AppText.body(size: 16, color: AppColors.coral)),
+              onTap: () {
+                Navigator.pop(ctx);
+                _delete(a);
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   @override
@@ -90,6 +118,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
             SliverFillRemaining(child: _empty())
           else ...[
             SliverToBoxAdapter(child: _weekCard(items)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                child: Row(children: [
+                  const Icon(Icons.swipe_left_rounded, size: 14, color: AppColors.textSecondary),
+                  const SizedBox(width: 6),
+                  Text('Swipe left or long-press an activity to delete it',
+                      style: AppText.body(color: AppColors.textSecondary, size: 12)),
+                ]),
+              ),
+            ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + MediaQuery.of(context).padding.bottom),
               sliver: SliverList.builder(
@@ -114,7 +153,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       child: const Icon(Icons.delete_outline_rounded, color: AppColors.coral),
                     ),
-                    child: _ActivityTile(activity: a, onTap: () => _open(a)),
+                    child: _ActivityTile(activity: a, onTap: () => _open(a), onLongPress: () => _showActions(a)),
                   )
                       .animate()
                       .fadeIn(delay: (60 * i.clamp(0, 10)).ms, duration: 350.ms)
@@ -183,9 +222,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
 }
 
 class _ActivityTile extends StatelessWidget {
-  const _ActivityTile({required this.activity, required this.onTap});
+  const _ActivityTile({required this.activity, required this.onTap, this.onLongPress});
   final ActivityRecord activity;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -198,6 +238,7 @@ class _ActivityTile extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(

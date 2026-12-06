@@ -10,11 +10,17 @@ class AppSettings extends ChangeNotifier {
   bool voice = true;
   bool autoPause = true;
 
+  /// Last known position, so the map can open there instantly next launch.
+  double? lastLat;
+  double? lastLon;
+
   Future<void> load() async {
     try {
       _prefs = await SharedPreferences.getInstance();
       voice = _prefs!.getBool('voice') ?? true;
       autoPause = _prefs!.getBool('autoPause') ?? true;
+      lastLat = _prefs!.getDouble('lastLat');
+      lastLon = _prefs!.getDouble('lastLon');
     } catch (_) {
       // keep defaults
     }
@@ -24,6 +30,13 @@ class AppSettings extends ChangeNotifier {
     voice = v;
     notifyListeners();
     await _prefs?.setBool('voice', v);
+  }
+
+  Future<void> saveLastLocation(double lat, double lon) async {
+    lastLat = lat;
+    lastLon = lon;
+    await _prefs?.setDouble('lastLat', lat);
+    await _prefs?.setDouble('lastLon', lon);
   }
 
   Future<void> setAutoPause(bool v) async {

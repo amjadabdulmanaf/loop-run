@@ -172,6 +172,8 @@ class RunSession extends ChangeNotifier {
     engine.finish();
     await _stopStreams();
     final s = engine.snapshot;
+    final pos = s.position;
+    if (pos != null) AppSettings.instance.saveLastLocation(pos.lat, pos.lon);
     voice.say(VoicePhrases.finish(
       meters: s.distanceM,
       moving: s.movingTime,

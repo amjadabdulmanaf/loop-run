@@ -12,6 +12,7 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
 import '../../core/map_tiles.dart';
+import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../core/tile_cache.dart';
 import '../../core/tile_sources.dart';
@@ -58,6 +59,13 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
   bool _mapReady = false;
   LatLng? _start;
   bool _startIsGps = false;
+
+  /// The user chose the start themselves (long-press, search, saved loop, GPX):
+  /// a late GPS fix must not move it.
+  bool _userPickedStart = false;
+
+  /// Showing the cached location while the real fix is being fetched.
+  bool _refiningLocation = false;
   double _distanceKm = 3;
   TravelMode _mode = TravelMode.run;
   int _variant = 0;
@@ -72,10 +80,17 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
   @override
   void initState() {
     super.initState();
+    // Open instantly at the last known location; the real fix follows in the background.
+    final s = AppSettings.instance;
+    if (s.lastLat != null && s.lastLon != null) {
+      _start = LatLng(s.lastLat!, s.lastLon!);
+      _startIsGps = true;
+      _refiningLocation = true;
+    }
     _wakeServer();
     _refreshSaved();
     TileSources.instance.addListener(_onTilesChanged);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _useCurrentLocation());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _locate());
   }
 
   void _onTilesChanged() {
@@ -128,6 +143,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     setState(() {
       _start = r.start;
       _startIsGps = false;
+      _userPickedStart = true;
       _mode = r.mode;
       _distanceKm = ((r.option.targetM / 1000) * 2).round() / 2;
       _options = [r.option];
@@ -168,6 +184,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
       setState(() {
         _start = pts.first;
         _startIsGps = false;
+        _userPickedStart = true;
         _distanceKm = ((dist / 1000 * 2).round() / 2).clamp(0.5, 21.0).toDouble();
         _options = [option];
         _selected = 0;
@@ -200,18 +217,47 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     if (mounted) setState(() => _server = ok ? ServerState.ready : ServerState.offline);
   }
 
-  Future<void> _useCurrentLocation() async {
-    try {
-      _setStart(await LocationService.current(), gps: true);
-    } catch (e) {
-      _toast(e.toString());
+  /// Location strategy for a fast-feeling start:
+  ///  1. map already opened at the last saved location (initState),
+  ///  2. the OS's cached fix (near-instant) refines it,
+  ///  3. a fresh GPS fix refines it again; the map glides there if it moved.
+  /// A start point the user picked themselves is never overridden.
+  Future<void> _locate({bool userTapped = false}) async {
+    if (!userTapped) {
+      final quick = await LocationService.lastKnown();
+      if (quick != null) _applyFix(quick, userTapped: false);
+    } else {
+      setState(() => _refiningLocation = true);
     }
+    try {
+      _applyFix(await LocationService.current(), userTapped: userTapped);
+    } catch (e) {
+      if (userTapped || _start == null) _toast(e.toString());
+    } finally {
+      if (mounted) setState(() => _refiningLocation = false);
+    }
+  }
+
+  void _applyFix(LatLng p, {required bool userTapped}) {
+    AppSettings.instance.saveLastLocation(p.latitude, p.longitude);
+    if (!mounted) return;
+    if (!userTapped && (_userPickedStart || _options.isNotEmpty)) return;
+    final prev = _start;
+    if (!userTapped && prev != null && _distance.distance(prev, p) < 25) {
+      setState(() {
+        _start = p; // same spot: update quietly, no camera jump
+        _startIsGps = true;
+      });
+      return;
+    }
+    _setStart(p, gps: true);
   }
 
   void _setStart(LatLng p, {bool gps = false}) {
     setState(() {
       _start = p;
       _startIsGps = gps;
+      _userPickedStart = !gps;
       _options = [];
       _variant = 0;
     });
@@ -378,8 +424,8 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
         FlutterMap(
           mapController: _map,
           options: MapOptions(
-            initialCenter: const LatLng(20.5937, 78.9629),
-            initialZoom: 4,
+            initialCenter: _start ?? const LatLng(20.5937, 78.9629),
+            initialZoom: _start != null ? 15.5 : 4,
             backgroundColor: AppColors.bg,
             backgroundGridOptions: null, // plain dark background instead of a grid while tiles load
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
@@ -480,7 +526,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
       const SizedBox(width: 10),
       GlassIconButton(icon: Icons.search_rounded, tooltip: 'Search a place', onTap: _search),
       const SizedBox(width: 10),
-      GlassIconButton(icon: Icons.my_location_rounded, tooltip: 'My location', onTap: _useCurrentLocation),
+      GlassIconButton(icon: Icons.my_location_rounded, tooltip: 'My location', onTap: () => _locate(userTapped: true)),
     ]).animate().fadeIn(duration: 500.ms).slideY(begin: -0.6, end: 0, curve: Curves.easeOutCubic);
   }
 
@@ -505,6 +551,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     } else if (_start == null) {
       text = 'Locating you… or long-press the map';
       lead = const Icon(Icons.touch_app_rounded, size: 16, color: AppColors.lime);
+    } else if (_refiningLocation && !_userPickedStart) {
+      text = 'Updating your location…';
+      lead = const AnimatedLoopLogo(size: 22, repeat: true);
     }
     if (text == null) return const SizedBox.shrink(key: ValueKey('none'));
     return GestureDetector(
