@@ -24,6 +24,23 @@ class MapAnimator {
     _anim = c..forward();
   }
 
+  /// Camera centre that puts [point] in the middle of the *visible* part of the
+  /// map, i.e. between a top overlay of [topInset] px and a bottom overlay of
+  /// [bottomInset] px (header / bottom sheet), instead of the screen centre.
+  LatLng centerShowing(LatLng point, double zoom, {double topInset = 0, double bottomInset = 0}) {
+    final cam = controller.camera;
+    final dy = (bottomInset - topInset) / 2;
+    return cam.unprojectAtZoom(cam.projectAtZoom(point, zoom) + Offset(0, dy), zoom);
+  }
+
+  void animateToVisible(LatLng point, double zoom, {double topInset = 0, double bottomInset = 0}) =>
+      animateTo(centerShowing(point, zoom, topInset: topInset, bottomInset: bottomInset), zoom);
+
+  void jumpToVisible(LatLng point, double zoom, {double topInset = 0, double bottomInset = 0}) {
+    _anim?.stop();
+    controller.move(centerShowing(point, zoom, topInset: topInset, bottomInset: bottomInset), zoom);
+  }
+
   void animateFit(LatLngBounds bounds, EdgeInsets padding) {
     final target = CameraFit.bounds(bounds: bounds, padding: padding).fit(controller.camera);
     animateTo(target.center, target.zoom);

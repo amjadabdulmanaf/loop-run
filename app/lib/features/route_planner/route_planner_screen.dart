@@ -57,6 +57,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
       AnimationController(vsync: this, duration: const Duration(seconds: 9));
 
   bool _mapReady = false;
+
+  /// Bottom sheet, measured so the map can keep things above it.
+  final _panelKey = GlobalKey();
   LatLng? _start;
   bool _startIsGps = false;
 
@@ -253,7 +256,32 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     _setStart(p, gps: true);
   }
 
+  // ------------------------------------------------- keeping things visible
+
+  /// Height of the header area at the top (status bar + title row + chip).
+  double get _topInset => MediaQuery.paddingOf(context).top + 72;
+
+  /// Current height of the bottom sheet (falls back to an estimate before layout).
+  double get _panelHeight {
+    final box = _panelKey.currentContext?.findRenderObject() as RenderBox?;
+    return (box != null && box.hasSize) ? box.size.height : MediaQuery.sizeOf(context).height * 0.55;
+  }
+
+  /// The sheet animates its height for ~380 ms when switching views.
+  Future<void> _panelSettled() => Future.delayed(const Duration(milliseconds: 430));
+
+  /// Centre [p] in the visible strip between the header and the bottom sheet.
+  void _focusOn(LatLng p, {bool animate = true}) {
+    if (!_mapReady || !mounted) return;
+    if (animate) {
+      _mover.animateToVisible(p, 15.5, topInset: _topInset, bottomInset: _panelHeight);
+    } else {
+      _mover.jumpToVisible(p, 15.5, topInset: _topInset, bottomInset: _panelHeight);
+    }
+  }
+
   void _setStart(LatLng p, {bool gps = false}) {
+    final panelWillChange = _options.isNotEmpty;
     setState(() {
       _start = p;
       _startIsGps = gps;
@@ -262,7 +290,11 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
       _variant = 0;
     });
     _runner.stop();
-    if (_mapReady) _mover.animateTo(p, 15.5);
+    if (panelWillChange) {
+      _panelSettled().then((_) => _focusOn(p));
+    } else {
+      _focusOn(p);
+    }
   }
 
   Future<void> _generate({bool shuffle = false}) async {
@@ -313,16 +345,25 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     _cum = cum;
     if (reveal) _reveal.forward(from: 0);
     _runner.repeat();
+    _fitLoop(pts, afterPanelChange: reveal);
+  }
+
+  /// Fit the loop into the visible strip; when the sheet is about to change
+  /// height (first results), wait for it so the measured height is right.
+  Future<void> _fitLoop(List<LatLng> pts, {bool afterPanelChange = false}) async {
+    if (afterPanelChange) await _panelSettled();
+    if (!mounted || !_mapReady) return;
     _mover.animateFit(
       LatLngBounds.fromPoints(pts),
-      EdgeInsets.fromLTRB(48, 140, 48, MediaQuery.of(context).size.height * 0.42),
+      EdgeInsets.fromLTRB(40, _topInset + 8, 40, _panelHeight + 20),
     );
   }
 
   void _back() {
     setState(() => _options = []);
     _runner.stop();
-    if (_start != null) _mover.animateTo(_start!, 15.5);
+    final start = _start;
+    if (start != null) _panelSettled().then((_) => _focusOn(start));
   }
 
   Future<void> _search() async {
@@ -432,7 +473,12 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
             onLongPress: (_, p) => _setStart(p),
             onMapReady: () {
               _mapReady = true;
-              if (_start != null) _mover.animateTo(_start!, 15.5);
+              // The map opened centred on the screen; nudge the start point up
+              // into the visible strip once the sheet has its size.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                final s = _start;
+                if (s != null && _options.isEmpty) _focusOn(s, animate: false);
+              });
             },
           ),
           children: [
@@ -511,7 +557,10 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
             ]),
           ),
         ),
-        Align(alignment: Alignment.bottomCenter, child: _panel(context)),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: KeyedSubtree(key: _panelKey, child: _panel(context)),
+        ),
       ]),
     );
   }

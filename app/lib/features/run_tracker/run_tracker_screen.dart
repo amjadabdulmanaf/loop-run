@@ -45,6 +45,18 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
   StreamSubscription<RunEvent>? _eventsSub;
 
   bool _mapReady = false;
+
+  /// Measured overlays, so "follow me" keeps the runner between them.
+  final _statsKey = GlobalKey();
+  final _controlsKey = GlobalKey();
+
+  double _heightOf(GlobalKey k, double fallback) {
+    final box = k.currentContext?.findRenderObject() as RenderBox?;
+    return (box != null && box.hasSize) ? box.size.height : fallback;
+  }
+
+  double get _topInset => MediaQuery.paddingOf(context).top + 8 + _heightOf(_statsKey, 260) + 10;
+  double get _bottomInset => _heightOf(_controlsKey, 150);
   bool _follow = true;
   bool _finishing = false;
   String? _startError;
@@ -77,9 +89,14 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
     if (pos != null && _follow && _mapReady) {
       final p = LatLng(pos.lat, pos.lon);
       if (_lastCentered == null) {
-        _mover.animateTo(p, 17);
+        _mover.animateToVisible(p, 17, topInset: _topInset, bottomInset: _bottomInset);
       } else if (const Distance().distance(_lastCentered!, p) > 2) {
-        _mover.animateTo(p, _map.camera.zoom, duration: const Duration(milliseconds: 800), curve: Curves.easeOut);
+        _mover.animateTo(
+          _mover.centerShowing(p, _map.camera.zoom, topInset: _topInset, bottomInset: _bottomInset),
+          _map.camera.zoom,
+          duration: const Duration(milliseconds: 800),
+          curve: Curves.easeOut,
+        );
       }
       _lastCentered = p;
     }
@@ -246,13 +263,15 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
               child: Column(children: [
-                if (s != null)
-                  StatsPanel(snapshot: s, accent: widget.routeColor)
-                      .animate()
-                      .fadeIn(duration: 400.ms)
-                      .slideY(begin: -0.3, end: 0, curve: Curves.easeOutCubic)
-                else
-                  _waitingCard(),
+                KeyedSubtree(
+                  key: _statsKey,
+                  child: s != null
+                      ? StatsPanel(snapshot: s, accent: widget.routeColor)
+                          .animate()
+                          .fadeIn(duration: 400.ms)
+                          .slideY(begin: -0.3, end: 0, curve: Curves.easeOutCubic)
+                      : _waitingCard(),
+                ),
                 const SizedBox(height: 10),
                 _OffRouteBanner(visible: s?.offRoute ?? false, meters: s?.offRouteM),
                 _SplitToast(split: _lastSplit),
@@ -291,12 +310,18 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
                 tooltip: 'Follow me',
                 onTap: () {
                   setState(() => _follow = true);
-                  if (pos != null) _mover.animateTo(LatLng(pos.lat, pos.lon), 17);
+                  if (pos != null) {
+                    _mover.animateToVisible(LatLng(pos.lat, pos.lon), 17,
+                        topInset: _topInset, bottomInset: _bottomInset);
+                  }
                 },
               ),
             ),
           ),
-          Align(alignment: Alignment.bottomCenter, child: _controls(status)),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: KeyedSubtree(key: _controlsKey, child: _controls(status)),
+          ),
         ]),
       ),
     );
