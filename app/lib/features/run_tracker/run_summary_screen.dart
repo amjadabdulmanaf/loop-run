@@ -65,7 +65,12 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
       final file = File(p.join((await getTemporaryDirectory()).path,
           'LoopRun_${t.year}-${two(t.month)}-${two(t.day)}_${two(t.hour)}${two(t.minute)}.gpx'));
       await file.writeAsString(gpx);
-      await Share.shareXFiles([XFile(file.path, mimeType: 'application/gpx+xml')], subject: name);
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/gpx+xml')],
+          subject: name,
+        ),
+      );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not export: $e')));

@@ -22,13 +22,11 @@ class RoundTripResult:
 
 
 class OrsClient:
-    def __init__(self, base_url: str, api_key: str, cache: Cache, timeout: float = 20.0,
-                 geocode_base_url: str = "https://api.heigit.org/pelias/v1"):
+    def __init__(self, base_url: str, api_key: str, cache: Cache, timeout: float = 20.0):
         headers = {"Accept": "application/json, application/geo+json"}
         if api_key:
             headers["Authorization"] = api_key
         self._api_key = api_key
-        self._geocode_url = geocode_base_url.rstrip("/") + "/search"
         self._http = httpx.AsyncClient(base_url=base_url.rstrip("/"), headers=headers, timeout=timeout)
         self._cache = cache
 
@@ -64,8 +62,6 @@ class OrsClient:
             raise OrsError("Routing service rate limit reached, try again in a minute.", 503)
         if resp.status_code in (401, 403):
             raise OrsError("Routing service rejected the API key (check ORS_API_KEY).", 502)
-        if resp.status_code == 410:
-            raise OrsError("Routing service URL is retired. Set ORS_BASE_URL=https://api.heigit.org/openrouteservice", 502)
         if resp.status_code >= 400:
             raise OrsError(_error_message(resp), 422 if resp.status_code < 500 else 502)
 
@@ -88,7 +84,7 @@ class OrsClient:
         if focus:
             params["focus.point.lat"], params["focus.point.lon"] = focus
         try:
-            resp = await self._http.get(self._geocode_url, params=params)
+            resp = await self._http.get("/geocode/search", params=params)
         except httpx.HTTPError as exc:
             raise OrsError(f"Geocoding service unreachable: {exc}", 503) from exc
         if resp.status_code >= 400:
