@@ -1,9 +1,8 @@
 /// Backend URL. Override at build/run time:
-///   flutter run --dart-define=API_BASE_URL=https://looprun-api.onrender.com
-/// Default 10.0.2.2 = local Docker backend as seen from the Android emulator.
+///   flutter run --dart-define=API_BASE_URL=https://looprun-api-8xj6.onrender.com
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'http://10.0.2.2:8080',
+  defaultValue: 'https://looprun-api-8xj6.onrender.com',
 );
 
 /// Dark basemap (CARTO "dark matter", OpenStreetMap data). Free for personal /
