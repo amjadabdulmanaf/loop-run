@@ -2,7 +2,7 @@
 ///   flutter run --dart-define=API_BASE_URL=https://looprun-api-8xj6.onrender.com
 const String apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
-  defaultValue: 'https://looprun-api-8xj6.onrender.com',
+  defaultValue: 'http://localhost:8080',
 );
 
 /// Map tiles: see core/tile_sources.dart for the source list and fallbacks.
