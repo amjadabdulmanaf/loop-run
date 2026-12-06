@@ -72,15 +72,17 @@ class TileCache {
   /// Downloads tiles around a route (zoom 13-17). Returns how many are available.
   Future<int> prefetchRoute(List<LatLng> route,
       {required bool retina, List<int> zooms = const [13, 14, 15, 16, 17], double paddingM = 250}) async {
-    if (_dir == null || route.isEmpty) return 0;
+    if (_dir == null || route.isEmpty || !tilePrefetchAllowed) return 0;
+    // Retina screens display tiles one zoom level deeper (simulated retina).
+    final zs = retina ? [for (final z in zooms) z + 1] : zooms;
     final tiles = tilesAroundPath([for (final r in route) GeoPoint(r.latitude, r.longitude)],
-        zooms: zooms, paddingM: paddingM);
+        zooms: zs, paddingM: paddingM);
     if (tiles.length > 2000) return 0; // very long route: don't hammer the tile server
     var next = 0, ok = 0;
     Future<void> worker() async {
       while (next < tiles.length) {
         final t = tiles[next++];
-        final url = tileUrl(tileUrlTemplate, t, subdomains: tileSubdomains, retina: retina);
+        final url = tileUrl(tileUrlTemplate, t, subdomains: tileSubdomains);
         if (await load(url) != null) ok++;
       }
     }

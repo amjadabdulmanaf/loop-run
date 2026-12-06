@@ -16,6 +16,13 @@ flutter pub get
 `flutter create` keeps the existing `lib/` and `pubspec.yaml`. Requires Flutter 3.27+.
 If `pub get` reports version conflicts: `flutter pub upgrade --major-versions`.
 
+## Map tiles key (recommended)
+
+CARTO's dark basemap needs a free key (no account; non-commercial use is free up to 5M tiles/month):
+https://carto.com/basemaps/apikey — then add `--dart-define=CARTO_KEY=<your key>` to every
+`flutter run` / `flutter build` command below. Without a key the app falls back to standard
+OpenStreetMap tiles (darkened on-device) and skips offline pre-download (OSM forbids bulk downloads).
+
 ## Run
 
 ```bash

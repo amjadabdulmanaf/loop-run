@@ -13,5 +13,7 @@ services:
       - key: ORS_API_KEY
         sync: false            # Render asks you for the value on first deploy (kept secret)
       - key: ORS_BASE_URL
-        value: https://api.openrouteservice.org
+        value: https://api.heigit.org/openrouteservice
+      - key: GEOCODE_BASE_URL
+        value: https://api.heigit.org/pelias/v1
       # No REDIS_URL on the free tier: the API simply runs without a cache.

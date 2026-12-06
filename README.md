@@ -14,7 +14,7 @@ loop-run/
 
 ## 1. Backend (Docker Compose in WSL)
 
-1. Get a free OpenRouteService key: https://openrouteservice.org/dev/#/signup
+1. Get a free OpenRouteService key: https://account.heigit.org (the API now lives at `api.heigit.org`)
 2. In your WSL shell:
 
 ```bash

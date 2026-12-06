@@ -6,9 +6,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
+import '../../core/map_tiles.dart';
 import '../../core/theme.dart';
 import '../../core/tile_cache.dart';
 import '../../core/widgets/glass_icon_button.dart';
@@ -212,13 +212,7 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
               },
             ),
             children: [
-              TileLayer(
-                urlTemplate: tileUrlTemplate,
-                subdomains: tileSubdomains,
-                retinaMode: RetinaMode.isHighDensity(context),
-                userAgentPackageName: userAgentPackageName,
-              tileProvider: _tiles,
-              ),
+              appTileLayer(context, _tiles),
               PolylineLayer(polylines: [..._routeLines(s), ..._trailLines()]),
               if (pos != null)
                 MarkerLayer(markers: [

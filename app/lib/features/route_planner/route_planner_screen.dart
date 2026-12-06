@@ -11,6 +11,7 @@ import '../../core/api_client.dart';
 import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
+import '../../core/map_tiles.dart';
 import '../../core/theme.dart';
 import '../../core/tile_cache.dart';
 import '../../core/widgets/animated_loop_logo.dart';
@@ -382,13 +383,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
             },
           ),
           children: [
-            TileLayer(
-              urlTemplate: tileUrlTemplate,
-              subdomains: tileSubdomains,
-              retinaMode: RetinaMode.isHighDensity(context),
-              userAgentPackageName: userAgentPackageName,
-              tileProvider: _tiles,
-            ),
+            appTileLayer(context, _tiles),
             AnimatedBuilder(
               animation: _reveal,
               builder: (_, __) => PolylineLayer(polylines: _polylines()),

@@ -8,9 +8,9 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
+import '../../core/map_tiles.dart';
 import '../../core/tile_cache.dart';
 import '../../core/widgets/animated_loop_logo.dart';
 import '../../core/widgets/glass_icon_button.dart';
@@ -210,13 +210,7 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
           ),
           children: [
-            TileLayer(
-              urlTemplate: tileUrlTemplate,
-              subdomains: tileSubdomains,
-              retinaMode: RetinaMode.isHighDensity(context),
-              userAgentPackageName: userAgentPackageName,
-              tileProvider: _tiles,
-            ),
+            appTileLayer(context, _tiles),
             if (route.length >= 2)
               PolylineLayer(polylines: [
                 Polyline(points: route, strokeWidth: 4, color: AppColors.textSecondary.withValues(alpha: 0.35)),

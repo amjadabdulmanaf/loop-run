@@ -5,11 +5,29 @@ const String apiBaseUrl = String.fromEnvironment(
   defaultValue: 'https://looprun-api-8xj6.onrender.com',
 );
 
-/// Dark basemap (CARTO "dark matter", OpenStreetMap data). Free for personal /
-/// low-volume use with attribution. `{r}` becomes @2x on high-density screens.
-const String tileUrlTemplate = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const List<String> tileSubdomains = ['a', 'b', 'c', 'd'];
-const String tileAttribution = '© OpenStreetMap contributors  © CARTO  · routes: openrouteservice';
+/// Map tiles.
+///
+/// CARTO basemaps now need a (free) key: request one at https://carto.com/basemaps/apikey
+/// and pass it at build time:  --dart-define=CARTO_KEY=xxxxxxxx
+/// Without a key we fall back to standard OpenStreetMap tiles, darkened on-device.
+const String cartoKey = String.fromEnvironment('CARTO_KEY');
+const bool hasCartoKey = cartoKey != '';
+
+const String tileUrlTemplate = hasCartoKey
+    ? 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=$cartoKey'
+    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const List<String> tileSubdomains = [];
+
+/// OSM tiles are light; invert them so they match the dark UI.
+const bool darkenTiles = !hasCartoKey;
+
+/// OpenStreetMap's tile policy forbids bulk downloading, so we only pre-download
+/// the area around a loop when using CARTO.
+const bool tilePrefetchAllowed = hasCartoKey;
+
+const String tileAttribution = hasCartoKey
+    ? '© OpenStreetMap contributors  © CARTO  · routes: openrouteservice'
+    : '© OpenStreetMap contributors  · routes: openrouteservice';
 const String userAgentPackageName = 'com.looprun.app';
 
 /// Pace used for the "estimated time" preview (seconds per km).

@@ -18,6 +18,7 @@ void main() {
     final b = a.replaceFirst('https://a.', 'https://b.');
     expect(tileCacheKey(a), tileCacheKey(b));
     expect(tileCacheKey(a).contains('/'), isFalse);
+    expect(tileCacheKey('https://x.com/1/2/3.png?key=abc'), tileCacheKey('https://x.com/1/2/3.png?key=other'));
   });
 
   test('tiles around a 3 km loop stay small', () {

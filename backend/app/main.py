@@ -19,7 +19,8 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     cache = Cache(settings.redis_url, settings.cache_ttl_seconds)
-    ors = OrsClient(settings.ors_base_url, settings.ors_api_key, cache, settings.http_timeout_seconds)
+    ors = OrsClient(settings.ors_base_url, settings.ors_api_key, cache, settings.http_timeout_seconds,
+                    geocode_base_url=settings.geocode_base_url)
     app.state.cache = cache
     app.state.ors = ors
     app.state.builder = LoopBuilder(ors, settings.length_tolerance, settings.max_attempts)
@@ -39,6 +40,7 @@ async def health():
         "status": "ok",
         "cache": await app.state.cache.ping(),
         "ors_base_url": settings.ors_base_url,
+        "geocode_base_url": settings.geocode_base_url,
         "ors_key_set": bool(settings.ors_api_key),
     }
 
