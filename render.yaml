@@ -1,0 +1,19 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: looprun-api
+    runtime: docker
+    plan: free
+    region: singapore          # oregon | ohio | virginia | frankfurt | singapore - pick the closest
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ORS_API_KEY
+        sync: false            # Render asks you for the value on first deploy (kept secret)
+      - key: ORS_BASE_URL
+        value: https://api.heigit.org/openrouteservice
+      - key: GEOCODE_BASE_URL
+        value: https://api.heigit.org/pelias/v1
+      # No REDIS_URL on the free tier: the API simply runs without a cache.

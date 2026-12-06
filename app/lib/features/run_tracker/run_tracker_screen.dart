@@ -1,0 +1,481 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../core/config.dart';
+import '../../core/format.dart';
+import '../../core/map_animator.dart';
+import '../../core/theme.dart';
+import '../../core/tile_cache.dart';
+import '../../core/widgets/glass_icon_button.dart';
+import '../../core/widgets/hold_to_confirm_button.dart';
+import '../../core/widgets/pulsing_marker.dart';
+import '../route_planner/loop_models.dart';
+import 'engine/geo.dart';
+import 'engine/tracking_engine.dart';
+import 'run_session.dart';
+import 'run_summary_screen.dart';
+import 'widgets/stats_panel.dart';
+
+class RunTrackerScreen extends StatefulWidget {
+  const RunTrackerScreen({
+    super.key,
+    required this.mode,
+    this.route,
+    this.targetM,
+    this.routeColor = AppColors.lime,
+  });
+
+  final TravelMode mode;
+  final List<LatLng>? route;
+  final int? targetM;
+  final Color routeColor;
+
+  @override
+  State<RunTrackerScreen> createState() => _RunTrackerScreenState();
+}
+
+class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProviderStateMixin {
+  final _tiles = CachedTileProvider();
+  late final RunSession _session = RunSession(mode: widget.mode, route: widget.route, targetM: widget.targetM);
+  final _map = MapController();
+  late final _mover = MapAnimator(this, _map);
+  StreamSubscription<RunEvent>? _eventsSub;
+
+  bool _mapReady = false;
+  bool _follow = true;
+  bool _finishing = false;
+  String? _startError;
+  Split? _lastSplit;
+  Timer? _splitTimer;
+  LatLng? _lastCentered;
+
+  @override
+  void initState() {
+    super.initState();
+    _session.addListener(_onSnapshot);
+    _eventsSub = _session.events.listen(_onEvent);
+    _session.start().catchError((Object e) {
+      if (mounted) setState(() => _startError = e.toString());
+    });
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_onSnapshot);
+    _eventsSub?.cancel();
+    _splitTimer?.cancel();
+    _mover.dispose();
+    _session.dispose();
+    super.dispose();
+  }
+
+  void _onSnapshot() {
+    final pos = _session.snapshot?.position;
+    if (pos != null && _follow && _mapReady) {
+      final p = LatLng(pos.lat, pos.lon);
+      if (_lastCentered == null) {
+        _mover.animateTo(p, 17);
+      } else if (const Distance().distance(_lastCentered!, p) > 2) {
+        _mover.animateTo(p, _map.camera.zoom, duration: const Duration(milliseconds: 800), curve: Curves.easeOut);
+      }
+      _lastCentered = p;
+    }
+    if (mounted) setState(() {});
+  }
+
+  void _onEvent(RunEvent e) {
+    if (!mounted) return;
+    switch (e) {
+      case SplitEvent(:final split):
+        _splitTimer?.cancel();
+        setState(() => _lastSplit = split);
+        _splitTimer = Timer(const Duration(seconds: 4), () {
+          if (mounted) setState(() => _lastSplit = null);
+        });
+      case ErrorEvent(:final message):
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      case OffRouteEvent():
+      case AutoPauseEvent():
+        break; // reflected in the snapshot
+    }
+  }
+
+  Future<void> _finish() async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
+    final s = _session.snapshot;
+    if (s != null && s.distanceM < 50) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: AppColors.surface,
+          title: Text('Very short activity', style: AppText.display(22)),
+          content: Text('Less than 50 m recorded. Save it anyway?', style: AppText.body()),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Discard')),
+            FilledButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Save')),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (discard == null) {
+        setState(() => _finishing = false);
+        return;
+      }
+      if (discard) {
+        await _session.discard();
+        if (mounted) Navigator.of(context).pop();
+        return;
+      }
+    }
+    final id = await _session.finish();
+    if (!mounted) return;
+    if (id == null) {
+      Navigator.of(context).pop();
+      return;
+    }
+    Navigator.of(context).pushReplacement(PageRouteBuilder(
+      transitionDuration: const Duration(milliseconds: 600),
+      pageBuilder: (_, __, ___) => RunSummaryScreen(activityId: id, celebrate: true),
+      transitionsBuilder: (_, a, __, child) => FadeTransition(
+        opacity: a,
+        child: SlideTransition(
+          position: Tween(begin: const Offset(0, 0.06), end: Offset.zero)
+              .animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+          child: child,
+        ),
+      ),
+    ));
+  }
+
+  // ------------------------------------------------------------- map layers
+
+  List<Polyline> _routeLines(RunSnapshot? s) {
+    final m = _session.engine.matcher;
+    if (m == null) return const [];
+    LatLng ll(GeoPoint p) => LatLng(p.lat, p.lon);
+    final done = s?.routeDoneM ?? 0;
+    final c = widget.routeColor;
+    return [
+      Polyline(points: m.points.map(ll).toList(), strokeWidth: 5, color: c.withValues(alpha: 0.28)),
+      if (done > 1) ...[
+        Polyline(points: m.slice(0, done).map(ll).toList(), strokeWidth: 16, color: c.withValues(alpha: 0.18)),
+        Polyline(points: m.slice(0, done).map(ll).toList(), strokeWidth: 5, color: c),
+      ],
+    ];
+  }
+
+  List<Polyline> _trailLines() => [
+        for (final seg in _session.engine.trailSegments)
+          if (seg.length >= 2)
+            Polyline(
+              points: seg.map((p) => LatLng(p.lat, p.lon)).toList(),
+              strokeWidth: 3,
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
+      ];
+
+  // ------------------------------------------------------------- UI
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _session.snapshot;
+    final pos = s?.position;
+    final status = s?.status ?? RunStatus.idle;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(const SnackBar(content: Text('Pause, then hold the finish button to end.')));
+        }
+      },
+      child: Scaffold(
+        body: Stack(children: [
+          FlutterMap(
+            mapController: _map,
+            options: MapOptions(
+              initialCenter: widget.route?.first ?? const LatLng(20.5937, 78.9629),
+              initialZoom: widget.route == null ? 4 : 16,
+              backgroundColor: AppColors.bg,
+              interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+              onMapReady: () => _mapReady = true,
+              onPositionChanged: (_, hasGesture) {
+                if (hasGesture && _follow) setState(() => _follow = false);
+              },
+            ),
+            children: [
+              TileLayer(
+                urlTemplate: tileUrlTemplate,
+                subdomains: tileSubdomains,
+                retinaMode: RetinaMode.isHighDensity(context),
+                userAgentPackageName: userAgentPackageName,
+              tileProvider: _tiles,
+              ),
+              PolylineLayer(polylines: [..._routeLines(s), ..._trailLines()]),
+              if (pos != null)
+                MarkerLayer(markers: [
+                  Marker(
+                    point: LatLng(pos.lat, pos.lon),
+                    width: 80,
+                    height: 80,
+                    child: PulsingMarker(
+                      color: status == RunStatus.running ? AppColors.lime : AppColors.coral,
+                      size: 80,
+                    ),
+                  ),
+                ]),
+            ],
+          ),
+          const Positioned(
+            top: 0, left: 0, right: 0,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [AppColors.bg, Color(0x000A0C10)],
+                  ),
+                ),
+                child: SizedBox(height: 260),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+              child: Column(children: [
+                if (s != null)
+                  StatsPanel(snapshot: s, accent: widget.routeColor)
+                      .animate()
+                      .fadeIn(duration: 400.ms)
+                      .slideY(begin: -0.3, end: 0, curve: Curves.easeOutCubic)
+                else
+                  _waitingCard(),
+                const SizedBox(height: 10),
+                _OffRouteBanner(visible: s?.offRoute ?? false, meters: s?.offRouteM),
+                _SplitToast(split: _lastSplit),
+              ]),
+            ),
+          ),
+          // voice coach on/off
+          Positioned(
+            right: 16,
+            bottom: 230 + MediaQuery.of(context).padding.bottom,
+            child: GlassIconButton(
+              tooltip: _session.voiceOn ? 'Mute voice coach' : 'Unmute voice coach',
+              onTap: () => _session.setVoice(!_session.voiceOn),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                child: Icon(
+                  _session.voiceOn ? Icons.record_voice_over_rounded : Icons.voice_over_off_rounded,
+                  key: ValueKey(_session.voiceOn),
+                  size: 20,
+                  color: _session.voiceOn ? AppColors.lime : AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+          // recenter
+          Positioned(
+            right: 16,
+            bottom: 170 + MediaQuery.of(context).padding.bottom,
+            child: AnimatedScale(
+              scale: _follow ? 0 : 1,
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutBack,
+              child: GlassIconButton(
+                icon: Icons.navigation_rounded,
+                tooltip: 'Follow me',
+                onTap: () {
+                  setState(() => _follow = true);
+                  if (pos != null) _mover.animateTo(LatLng(pos.lat, pos.lon), 17);
+                },
+              ),
+            ),
+          ),
+          Align(alignment: Alignment.bottomCenter, child: _controls(status)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _waitingCard() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(children: [
+        Icon(_startError == null ? Icons.satellite_alt_rounded : Icons.error_outline_rounded,
+            color: _startError == null ? AppColors.lime : AppColors.coral),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(_startError ?? 'Getting a GPS fix…', style: AppText.body()),
+        ),
+      ]),
+    ).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 1, end: 0.6, duration: 900.ms);
+  }
+
+  Widget _controls(RunStatus status) {
+    final bottom = MediaQuery.of(context).padding.bottom;
+    final paused = status == RunStatus.paused;
+    return Padding(
+      padding: EdgeInsets.only(bottom: 28 + bottom),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 350),
+        switchInCurve: Curves.easeOutBack,
+        transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: a, child: c)),
+        child: paused
+            ? Row(
+                key: const ValueKey('paused'),
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    HoldToConfirmButton(icon: Icons.stop_rounded, onConfirmed: _finish),
+                    const SizedBox(height: 8),
+                    Text('HOLD TO FINISH', style: AppText.label(color: AppColors.coral)),
+                  ]),
+                  const SizedBox(width: 36),
+                  Column(mainAxisSize: MainAxisSize.min, children: [
+                    _BigRoundButton(icon: Icons.play_arrow_rounded, onTap: _session.resume),
+                    const SizedBox(height: 8),
+                    Text('RESUME', style: AppText.label(color: AppColors.lime)),
+                  ]),
+                ],
+              )
+            : Column(key: const ValueKey('running'), mainAxisSize: MainAxisSize.min, children: [
+                _BigRoundButton(
+                  icon: Icons.pause_rounded,
+                  onTap: status == RunStatus.idle ? null : _session.pause,
+                ),
+                const SizedBox(height: 8),
+                Text(status == RunStatus.autoPaused ? 'AUTO-PAUSED · MOVE TO RESUME' : 'PAUSE',
+                    style: AppText.label(color: status == RunStatus.autoPaused ? AppColors.cyan : AppColors.textSecondary)),
+              ]),
+      ),
+    );
+  }
+}
+
+class _BigRoundButton extends StatefulWidget {
+  const _BigRoundButton({required this.icon, this.onTap});
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  State<_BigRoundButton> createState() => _BigRoundButtonState();
+}
+
+class _BigRoundButtonState extends State<_BigRoundButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.92 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          width: 92,
+          height: 92,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: AppColors.accentGradient,
+            boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.45), blurRadius: 30, spreadRadius: 2)],
+          ),
+          child: Icon(widget.icon, size: 44, color: Colors.black),
+        ),
+      ),
+    );
+  }
+}
+
+class _OffRouteBanner extends StatelessWidget {
+  const _OffRouteBanner({required this.visible, this.meters});
+  final bool visible;
+  final double? meters;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 350),
+      transitionBuilder: (c, a) => SizeTransition(
+        sizeFactor: CurvedAnimation(parent: a, curve: Curves.easeOutCubic),
+        child: FadeTransition(opacity: a, child: c),
+      ),
+      child: !visible
+          ? const SizedBox.shrink(key: ValueKey('on'))
+          : Container(
+              key: const ValueKey('off'),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.coral.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.coral),
+              ),
+              child: Row(children: [
+                const Icon(Icons.wrong_location_rounded, color: AppColors.coral)
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .scaleXY(begin: 1, end: 1.2, duration: 600.ms),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Off route${meters == null ? '' : ' · ${meters!.round()} m'} — head back to the line',
+                    style: AppText.body(color: AppColors.coral),
+                  ),
+                ),
+              ]),
+            ),
+    );
+  }
+}
+
+class _SplitToast extends StatelessWidget {
+  const _SplitToast({this.split});
+  final Split? split;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = split;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 400),
+      transitionBuilder: (c, a) => ScaleTransition(
+        scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+        child: FadeTransition(opacity: a, child: c),
+      ),
+      child: s == null
+          ? const SizedBox.shrink(key: ValueKey('none'))
+          : Container(
+              key: ValueKey(s.index),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              decoration: BoxDecoration(
+                gradient: AppColors.accentGradient,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.4), blurRadius: 20)],
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.flag_rounded, color: Colors.black, size: 18),
+                const SizedBox(width: 8),
+                Text('KM ${s.index}  ·  ${formatPace(s.duration.inSeconds.toDouble())}',
+                    style: AppText.display(17, color: Colors.black)),
+              ]),
+            ),
+    );
+  }
+}

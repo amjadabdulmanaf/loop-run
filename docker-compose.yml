@@ -1,0 +1,41 @@
+name: looprun
+
+services:
+  route-api:
+    build: ./backend
+    container_name: looprun-api
+    env_file: .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8080:8080"   # reachable from Windows / phone (see docs/networking.md)
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: looprun-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+  # Optional: self-hosted OpenRouteService (no daily limits).
+  # Start with:  docker compose --profile selfhost up -d
+  # Then set ORS_BASE_URL=http://ors:8082/ors in .env and leave ORS_API_KEY empty.
+  # Put your region extract (e.g. from download.geofabrik.de) in ./ors-data/files/
+  # and check the ORS docker docs for the config matching the image version you pin.
+  ors:
+    image: openrouteservice/openrouteservice:latest   # pin a version once it works
+    container_name: looprun-ors
+    profiles: ["selfhost"]
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./ors-data:/home/ors
+    environment:
+      REBUILD_GRAPHS: "false"
+      XMS: 1g
+      XMX: 3g
+      ors.engine.profile_default.build.source_file: /home/ors/files/region.osm.pbf
+      ors.engine.profiles.walking.enabled: "true"
+    restart: unless-stopped

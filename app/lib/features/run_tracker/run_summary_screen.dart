@@ -1,0 +1,403 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../core/config.dart';
+import '../../core/format.dart';
+import '../../core/theme.dart';
+import '../../core/tile_cache.dart';
+import '../../core/widgets/animated_loop_logo.dart';
+import '../../core/widgets/glass_icon_button.dart';
+import '../../core/widgets/gradient_action_button.dart';
+import '../../data/run_database.dart';
+import 'gpx.dart';
+
+class RunSummaryScreen extends StatefulWidget {
+  const RunSummaryScreen({super.key, required this.activityId, this.celebrate = false});
+
+  final int activityId;
+  final bool celebrate;
+
+  @override
+  State<RunSummaryScreen> createState() => _RunSummaryScreenState();
+}
+
+class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerProviderStateMixin {
+  final _tiles = CachedTileProvider();
+  late final Future<ActivityDetail?> _detail = RunDatabase.instance.getActivity(widget.activityId);
+  late final AnimationController _reveal =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+
+  @override
+  void dispose() {
+    _reveal.dispose();
+    super.dispose();
+  }
+
+  void _done() => Navigator.of(context).popUntil((r) => r.isFirst);
+
+  bool _sharing = false;
+
+  Future<void> _shareGpx(ActivityDetail d) async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    try {
+      final a = d.activity;
+      final type = a.mode == 'walk' ? 'walking' : 'running';
+      final name = 'LoopRun ${a.mode == 'walk' ? 'walk' : 'run'} · ${formatDateTime(a.startedAt)}';
+      final gpx = buildGpx(
+        name: name,
+        type: type,
+        startedAt: a.startedAt,
+        points: [
+          for (final pt in d.points)
+            GpxPoint(lat: pt.lat, lon: pt.lon, time: pt.time, ele: pt.altitude, segment: pt.segment),
+        ],
+      );
+      final t = a.startedAt;
+      String two(int v) => v.toString().padLeft(2, '0');
+      final file = File(p.join((await getTemporaryDirectory()).path,
+          'LoopRun_${t.year}-${two(t.month)}-${two(t.day)}_${two(t.hour)}${two(t.minute)}.gpx'));
+      await file.writeAsString(gpx);
+      await Share.shareXFiles([XFile(file.path, mimeType: 'application/gpx+xml')], subject: name);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not export: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: FutureBuilder<ActivityDetail?>(
+        future: _detail,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const Center(child: AnimatedLoopLogo(size: 64, repeat: true));
+          }
+          final d = snap.data;
+          if (d == null) {
+            return Center(child: Text('Activity not found', style: AppText.body()));
+          }
+          if (!_reveal.isAnimating && !_reveal.isCompleted) {
+            Future.delayed(const Duration(milliseconds: 400), () {
+              if (mounted) _reveal.forward();
+            });
+          }
+          return _content(d);
+        },
+      ),
+    );
+  }
+
+  Widget _content(ActivityDetail d) {
+    final a = d.activity;
+    final bottom = MediaQuery.of(context).padding.bottom;
+    return Stack(children: [
+      CustomScrollView(slivers: [
+        SliverToBoxAdapter(child: _mapHeader(d)),
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(20, 4, 20, 110 + bottom),
+          sliver: SliverList.list(children: [
+            if (widget.celebrate)
+              Row(children: [
+                const AnimatedLoopLogo(size: 44),
+                const SizedBox(width: 12),
+                Text(a.mode == 'walk' ? 'Walk complete' : 'Run complete', style: AppText.display(28))
+                    .animate()
+                    .fadeIn(delay: 300.ms)
+                    .slideX(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
+              ])
+            else
+              Text(a.mode == 'walk' ? 'Walk' : 'Run', style: AppText.display(28)),
+            const SizedBox(height: 6),
+            Text(formatDateTime(a.startedAt), style: AppText.body(color: AppColors.textSecondary)),
+            if (a.interrupted)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Recording was interrupted — showing what was saved.',
+                    style: AppText.body(color: AppColors.coral, size: 13)),
+              ),
+            const SizedBox(height: 20),
+            _statsGrid(d),
+            const SizedBox(height: 26),
+            if (d.splits.isNotEmpty) ...[
+              Text('SPLITS', style: AppText.label()),
+              const SizedBox(height: 12),
+              _splits(d.splits),
+            ],
+          ]),
+        ),
+      ]),
+      if (d.points.length >= 2)
+        Positioned(
+          top: MediaQuery.of(context).padding.top + 8,
+          right: 16,
+          child: GlassIconButton(
+            tooltip: 'Export GPX',
+            onTap: () => _shareGpx(d),
+            child: _sharing
+                ? const AnimatedLoopLogo(size: 22, repeat: true)
+                : const Icon(Icons.ios_share_rounded, size: 20, color: AppColors.textPrimary),
+          ).animate().fadeIn(delay: 600.ms).scaleXY(begin: 0.6, end: 1, curve: Curves.easeOutBack),
+        ),
+      Positioned(
+        top: MediaQuery.of(context).padding.top + 8,
+        left: 16,
+        child: GlassIconButton(
+          icon: widget.celebrate ? Icons.close_rounded : Icons.arrow_back_rounded,
+          onTap: widget.celebrate ? _done : () => Navigator.of(context).pop(),
+        ),
+      ),
+      if (widget.celebrate)
+        Positioned(
+          left: 20,
+          right: 20,
+          bottom: 20 + bottom,
+          child: GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
+              .animate()
+              .fadeIn(delay: 900.ms)
+              .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
+        ),
+    ]);
+  }
+
+  Widget _mapHeader(ActivityDetail d) {
+    final route = d.activity.route.map((p) => LatLng(p[0], p[1])).toList();
+    final segments = <List<LatLng>>[];
+    int? seg;
+    for (final p in d.points) {
+      if (p.segment != seg) {
+        segments.add([]);
+        seg = p.segment;
+      }
+      segments.last.add(LatLng(p.lat, p.lon));
+    }
+    final all = [...route, for (final s in segments) ...s];
+    final height = MediaQuery.of(context).size.height * 0.42;
+    if (all.length < 2) {
+      return SizedBox(
+        height: height,
+        child: const Center(child: Icon(Icons.map_outlined, size: 48, color: AppColors.textSecondary)),
+      );
+    }
+    final totalPts = segments.fold<int>(0, (n, s) => n + s.length);
+
+    return SizedBox(
+      height: height,
+      child: Stack(children: [
+        FlutterMap(
+          options: MapOptions(
+            initialCameraFit: CameraFit.bounds(
+              bounds: LatLngBounds.fromPoints(all),
+              padding: const EdgeInsets.fromLTRB(40, 90, 40, 40),
+            ),
+            backgroundColor: AppColors.bg,
+            interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: tileUrlTemplate,
+              subdomains: tileSubdomains,
+              retinaMode: RetinaMode.isHighDensity(context),
+              userAgentPackageName: userAgentPackageName,
+              tileProvider: _tiles,
+            ),
+            if (route.length >= 2)
+              PolylineLayer(polylines: [
+                Polyline(points: route, strokeWidth: 4, color: AppColors.textSecondary.withValues(alpha: 0.35)),
+              ]),
+            AnimatedBuilder(
+              animation: _reveal,
+              builder: (_, __) {
+                // draw the recorded track progressively, segment by segment
+                var budget = (totalPts * Curves.easeInOutCubic.transform(_reveal.value)).ceil();
+                final lines = <Polyline>[];
+                for (final s in segments) {
+                  if (budget <= 1) break;
+                  final take = budget.clamp(0, s.length).toInt();
+                  budget -= take;
+                  if (take < 2) continue;
+                  final pts = s.sublist(0, take);
+                  lines
+                    ..add(Polyline(points: pts, strokeWidth: 14, color: AppColors.lime.withValues(alpha: 0.18)))
+                    ..add(Polyline(points: pts, strokeWidth: 4, color: AppColors.lime));
+                }
+                return PolylineLayer(polylines: lines);
+              },
+            ),
+          ],
+        ),
+        const Positioned(
+          left: 0, right: 0, bottom: 0,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [AppColors.bg, Color(0x000A0C10)],
+                ),
+              ),
+              child: SizedBox(height: 80),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _statsGrid(ActivityDetail d) {
+    final a = d.activity;
+    final climb = _elevationGain(d.points);
+    final tiles = <Widget>[
+      _StatTile(label: 'DISTANCE', value: a.distanceM / 1000, decimals: 2, unit: 'km', highlight: true),
+      _StatTile(label: 'MOVING TIME', text: formatClock(Duration(seconds: a.movingS))),
+      _StatTile(label: 'AVG PACE', text: formatPace(a.avgPaceSPerKm), unit: '/km'),
+      if (a.routeDistanceM != null)
+        _StatTile(label: 'LOOP DONE', value: a.progress * 100, decimals: 0, unit: '%')
+      else
+        _StatTile(label: 'CLIMB', value: climb, decimals: 0, unit: 'm'),
+    ];
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 1.7,
+      children: [
+        for (var i = 0; i < tiles.length; i++)
+          tiles[i]
+              .animate()
+              .fadeIn(delay: (120 * i + 200).ms, duration: 400.ms)
+              .slideY(begin: 0.3, end: 0, delay: (120 * i + 200).ms, curve: Curves.easeOutCubic),
+      ],
+    );
+  }
+
+  double _elevationGain(List<StoredPoint> pts) {
+    final alts = [for (final p in pts) if (p.altitude != null) p.altitude!];
+    if (alts.length < 5) return 0;
+    // 5-point moving average to tame GPS altitude noise
+    final smooth = <double>[];
+    for (var i = 0; i < alts.length; i++) {
+      final lo = (i - 2).clamp(0, alts.length - 1).toInt(), hi = (i + 2).clamp(0, alts.length - 1).toInt();
+      var sum = 0.0;
+      for (var j = lo; j <= hi; j++) {
+        sum += alts[j];
+      }
+      smooth.add(sum / (hi - lo + 1));
+    }
+    var gain = 0.0;
+    for (var i = 1; i < smooth.length; i++) {
+      final dz = smooth[i] - smooth[i - 1];
+      if (dz > 0) gain += dz;
+    }
+    return gain;
+  }
+
+  Widget _splits(List<StoredSplit> splits) {
+    final fastest = splits.map((s) => s.durationS).reduce((a, b) => a < b ? a : b);
+    final slowest = splits.map((s) => s.durationS).reduce((a, b) => a > b ? a : b);
+    return Column(children: [
+      for (var i = 0; i < splits.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(children: [
+            SizedBox(width: 44, child: Text('KM ${splits[i].km}', style: AppText.label())),
+            Expanded(
+              child: LayoutBuilder(builder: (_, c) {
+                // faster split = longer bar
+                final range = (slowest - fastest).toDouble();
+                final f = range == 0 ? 1.0 : 1 - (splits[i].durationS - fastest) / range * 0.6;
+                final isFastest = splits[i].durationS == fastest;
+                return Align(
+                  alignment: Alignment.centerLeft,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: f),
+                    duration: Duration(milliseconds: 700 + i * 120),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, v, __) => Container(
+                      width: c.maxWidth * v,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        gradient: isFastest ? AppColors.accentGradient : null,
+                        color: isFastest ? null : AppColors.surfaceHigh,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 60,
+              child: Text(formatPace(splits[i].durationS.toDouble()),
+                  textAlign: TextAlign.right,
+                  style: AppText.display(16,
+                      color: splits[i].durationS == fastest ? AppColors.lime : AppColors.textPrimary)),
+            ),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.label, this.value, this.decimals = 0, this.text, this.unit, this.highlight = false});
+
+  final String label;
+  final double? value;
+  final int decimals;
+  final String? text;
+  final String? unit;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = highlight ? AppColors.lime : AppColors.textPrimary;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: highlight ? AppColors.lime.withValues(alpha: 0.5) : AppColors.border),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text(label, style: AppText.label()),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: value != null
+                  ? TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: value!),
+                      duration: const Duration(milliseconds: 1200),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, v, __) => Text(v.toStringAsFixed(decimals), style: AppText.display(32, color: color)),
+                    )
+                  : Text(text ?? '', style: AppText.display(32, color: color)),
+            ),
+          ),
+          if (unit != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 3),
+              child: Text(unit!, style: AppText.display(14, color: AppColors.textSecondary)),
+            ),
+        ]),
+      ]),
+    );
+  }
+}
