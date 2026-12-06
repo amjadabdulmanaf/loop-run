@@ -16,12 +16,19 @@ flutter pub get
 `flutter create` keeps the existing `lib/` and `pubspec.yaml`. Requires Flutter 3.27+.
 If `pub get` reports version conflicts: `flutter pub upgrade --major-versions`.
 
-## Map tiles key (recommended)
+## Configuration (`app/.env`, not committed)
 
-CARTO's dark basemap needs a free key (no account; non-commercial use is free up to 5M tiles/month):
-https://carto.com/basemaps/apikey — then add `--dart-define=CARTO_KEY=<your key>` to every
-`flutter run` / `flutter build` command below. Without a key the app falls back to standard
-OpenStreetMap tiles (darkened on-device) and skips offline pre-download (OSM forbids bulk downloads).
+```bash
+cp .env.example .env      # then edit .env
+```
+
+| Key | What |
+|---|---|
+| `API_BASE_URL` | Backend URL (your Render URL, or `http://10.0.2.2:8080` for local Docker on the emulator) |
+| `CARTO_KEY` | Free CARTO basemap key (https://carto.com/basemaps/apikey). Empty = OpenStreetMap tiles, darkened on-device, no offline pre-download |
+
+Pass it to every run/build with `--dart-define-from-file=.env` (already set in `.vscode/launch.json`).
+The values are compiled into the APK, so treat them as "not in git", not as truly secret.
 
 ## Run
 
@@ -30,10 +37,10 @@ OpenStreetMap tiles (darkened on-device) and skips offline pre-download (OSM for
 flutter run
 
 # Phone against Render
-flutter run --dart-define=API_BASE_URL=https://looprun-api.onrender.com
+flutter run --dart-define-from-file=.env
 
 # Release APK (smaller, smoother animations than debug)
-flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://looprun-api.onrender.com
+flutter build apk --release --split-per-abi --dart-define-from-file=.env
 ```
 
 ### Tests

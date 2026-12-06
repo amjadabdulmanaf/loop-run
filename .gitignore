@@ -16,3 +16,7 @@ app/.idea/
 app/android/build/
 app/android/app/build/
 *.zip
+
+# Flutter build-time secrets (see app/.env.example)
+app/.env
+!app/.env.example
