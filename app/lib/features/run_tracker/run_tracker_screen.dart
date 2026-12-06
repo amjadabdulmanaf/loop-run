@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
 import '../../core/map_tiles.dart';
+import '../../core/widgets/street_placeholder_layer.dart';
 import '../../core/theme.dart';
 import '../../core/tile_cache.dart';
 import '../../core/widgets/glass_icon_button.dart';
@@ -213,6 +214,7 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
               },
             ),
             children: [
+              const StreetPlaceholderLayer(),
               appTileLayer(context, _tiles),
               PolylineLayer(polylines: [..._routeLines(s), ..._trailLines()]),
               if (pos != null)

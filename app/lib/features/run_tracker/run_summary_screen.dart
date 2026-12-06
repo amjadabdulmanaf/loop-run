@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/map_tiles.dart';
+import '../../core/widgets/street_placeholder_layer.dart';
 import '../../core/tile_cache.dart';
 import '../../core/widgets/animated_loop_logo.dart';
 import '../../core/widgets/glass_icon_button.dart';
@@ -211,6 +212,7 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
           ),
           children: [
+            const StreetPlaceholderLayer(),
             appTileLayer(context, _tiles),
             if (route.length >= 2)
               PolylineLayer(polylines: [

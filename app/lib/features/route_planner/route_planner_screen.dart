@@ -12,6 +12,7 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
 import '../../core/map_tiles.dart';
+import '../../core/widgets/street_placeholder_layer.dart';
 import '../../core/theme.dart';
 import '../../core/tile_cache.dart';
 import '../../core/tile_sources.dart';
@@ -391,6 +392,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
             },
           ),
           children: [
+            const StreetPlaceholderLayer(),
             appTileLayer(context, _tiles),
             AnimatedBuilder(
               animation: _reveal,
