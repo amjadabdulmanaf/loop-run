@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
 import 'package:file_picker/file_picker.dart';
@@ -133,15 +132,13 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
 
   Future<void> _importGpx() async {
     try {
-      final res = await FilePicker.platform.pickFiles(type: FileType.any, withData: true);
-      if (res == null || res.files.isEmpty) return;
-      final f = res.files.first;
+      final f = await FilePicker.pickFile(type: FileType.any);
+      if (f == null) return;
       if (!f.name.toLowerCase().endsWith('.gpx')) {
         _toast('Please pick a .gpx file.');
         return;
       }
-      final bytes = f.bytes ?? (f.path != null ? await File(f.path!).readAsBytes() : null);
-      if (bytes == null) return;
+      final bytes = await f.readAsBytes();
       final gpx = parseGpx(utf8.decode(bytes, allowMalformed: true));
       if (gpx.points.length < 2) {
         _toast('No track or route points found in that file.');
