@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:looprun/core/tile_sources.dart';
+
+void main() {
+  // Tests run without --dart-define=CARTO_KEY, so the chain is: osm -> osm-hot.
+  final ts = TileSources.instance;
+  setUp(ts.retry);
+
+  test('starts with OpenStreetMap when no CARTO key', () {
+    expect(ts.current.id, 'osm');
+    expect(ts.current.allowPrefetch, isFalse);
+    expect(ts.current.darken, isTrue);
+  });
+
+  test('network errors never trigger a fallback (offline)', () {
+    for (var i = 0; i < 10; i++) {
+      ts.reportFailure('osm', reason: 'network error');
+    }
+    expect(ts.current.id, 'osm');
+    expect(ts.allFailed, isFalse);
+  });
+
+  test('repeated HTTP errors fall back, then report all failed', () {
+    for (var i = 0; i < 3; i++) {
+      ts.reportFailure('osm', httpStatus: 403, reason: 'HTTP 403');
+    }
+    expect(ts.current.id, 'osm-hot');
+    for (var i = 0; i < 3; i++) {
+      ts.reportFailure('osm-hot', httpStatus: 418, reason: 'HTTP 418');
+    }
+    expect(ts.allFailed, isTrue);
+    expect(ts.lastError, 'HTTP 418');
+  });
+
+  test('a working server is not abandoned for a few 404s', () {
+    ts.reportSuccess('osm');
+    for (var i = 0; i < 5; i++) {
+      ts.reportFailure('osm', httpStatus: 404, reason: 'HTTP 404');
+    }
+    expect(ts.current.id, 'osm');
+  });
+
+  test('reports from an old source are ignored after switching', () {
+    for (var i = 0; i < 3; i++) {
+      ts.reportFailure('osm', httpStatus: 403, reason: 'x');
+    }
+    expect(ts.current.id, 'osm-hot');
+    for (var i = 0; i < 5; i++) {
+      ts.reportFailure('osm', httpStatus: 403, reason: 'late');
+    }
+    expect(ts.current.id, 'osm-hot');
+    expect(ts.allFailed, isFalse);
+  });
+}

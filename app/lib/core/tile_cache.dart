@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
@@ -14,9 +13,11 @@ import 'package:path_provider/path_provider.dart';
 import '../features/run_tracker/engine/geo.dart';
 import 'config.dart';
 import 'tile_math.dart';
+import 'tile_sources.dart';
 
-/// Disk cache for map tiles: every tile seen is kept, and the area around a
-/// loop is pre-downloaded before a run, so the map works without signal.
+/// Disk cache for map tiles: every tile seen is kept, and (where the tile
+/// server allows it) the area around a loop is pre-downloaded before a run,
+/// so the map works without signal.
 class TileCache {
   TileCache._();
   static final TileCache instance = TileCache._();
@@ -25,11 +26,12 @@ class TileCache {
 
   Directory? _dir;
   final Map<String, Future<Uint8List?>> _inflight = {};
+  int _logged = 0;
   final Dio _dio = Dio(BaseOptions(
     responseType: ResponseType.bytes,
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 20),
-    headers: {'User-Agent': 'LoopRun/0.1 ($userAgentPackageName)'},
+    headers: {'User-Agent': 'LoopRun/0.1 (Android; $userAgentPackageName)'},
   ));
 
   Future<void> init() async {
@@ -39,18 +41,45 @@ class TileCache {
       await dir.create(recursive: true);
       _dir = dir;
       unawaited(_prune());
-    } catch (_) {
-      _dir = null; // cache disabled, tiles still load from network
+    } catch (e) {
+      debugPrint('[tiles] disk cache disabled: $e');
+      _dir = null; // tiles still load from the network
     }
+    unawaited(probeSources());
+  }
+
+  /// Finds the first tile server that answers, before the map is shown.
+  Future<void> probeSources() async {
+    final sources = TileSources.instance.sources;
+    var sawNetworkError = false;
+    for (var i = 0; i < sources.length; i++) {
+      final url = tileUrl(sources[i].urlTemplate, const TileXY(2, 2, 1), subdomains: sources[i].subdomains);
+      try {
+        final res = await _dio.get<List<int>>(url);
+        if ((res.data?.isNotEmpty ?? false)) {
+          debugPrint('[tiles] probe ok: ${sources[i].id}');
+          TileSources.instance.select(i, working: true);
+          return;
+        }
+      } on DioException catch (e) {
+        final status = e.response?.statusCode;
+        debugPrint('[tiles] probe ${sources[i].id} failed: ${status ?? e.type.name} ${e.message ?? ''}');
+        if (status == null) sawNetworkError = true;
+      } catch (e) {
+        debugPrint('[tiles] probe ${sources[i].id} failed: $e');
+      }
+      if (sawNetworkError) return; // offline: keep the preferred source, the cache covers it
+    }
+    TileSources.instance.select(0, working: false);
   }
 
   File? _file(String url) => _dir == null ? null : File(p.join(_dir!.path, '${tileCacheKey(url)}.png'));
 
   /// Bytes for a tile: disk first, then network (and saved). Null if unavailable.
-  Future<Uint8List?> load(String url) =>
-      _inflight[url] ??= _load(url).whenComplete(() => _inflight.remove(url));
+  Future<Uint8List?> load(String url, String sourceId) =>
+      _inflight[url] ??= _load(url, sourceId).whenComplete(() => _inflight.remove(url));
 
-  Future<Uint8List?> _load(String url) async {
+  Future<Uint8List?> _load(String url, String sourceId) async {
     final f = _file(url);
     if (f != null && await f.exists()) {
       try {
@@ -62,18 +91,28 @@ class TileCache {
       final data = res.data;
       if (data == null || data.isEmpty) return null;
       final bytes = Uint8List.fromList(data);
+      TileSources.instance.reportSuccess(sourceId);
       if (f != null) unawaited(f.writeAsBytes(bytes).then((_) {}, onError: (_) {}));
       return bytes;
-    } catch (_) {
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final host = Uri.tryParse(url)?.host ?? '';
+      final reason = status != null ? 'HTTP $status from $host' : 'network error (${e.type.name})';
+      if (_logged++ < 5) debugPrint('[tiles] $reason for ${url.split('?').first}');
+      TileSources.instance.reportFailure(sourceId, httpStatus: status, reason: reason);
+      return null;
+    } catch (e) {
+      TileSources.instance.reportFailure(sourceId, reason: '$e');
       return null;
     }
   }
 
-  /// Downloads tiles around a route (zoom 13-17). Returns how many are available.
+  /// Downloads tiles around a route (zoom 13-17, one deeper on retina screens).
+  /// Only for servers whose policy allows it. Returns how many are available.
   Future<int> prefetchRoute(List<LatLng> route,
       {required bool retina, List<int> zooms = const [13, 14, 15, 16, 17], double paddingM = 250}) async {
-    if (_dir == null || route.isEmpty || !tilePrefetchAllowed) return 0;
-    // Retina screens display tiles one zoom level deeper (simulated retina).
+    final source = TileSources.instance.current;
+    if (_dir == null || route.isEmpty || !source.allowPrefetch) return 0;
     final zs = retina ? [for (final z in zooms) z + 1] : zooms;
     final tiles = tilesAroundPath([for (final r in route) GeoPoint(r.latitude, r.longitude)],
         zooms: zs, paddingM: paddingM);
@@ -82,8 +121,8 @@ class TileCache {
     Future<void> worker() async {
       while (next < tiles.length) {
         final t = tiles[next++];
-        final url = tileUrl(tileUrlTemplate, t, subdomains: tileSubdomains);
-        if (await load(url) != null) ok++;
+        final url = tileUrl(source.urlTemplate, t, subdomains: source.subdomains);
+        if (await load(url, source.id) != null) ok++;
       }
     }
 
@@ -124,13 +163,14 @@ class CachedTileProvider extends TileProvider {
 
   @override
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) =>
-      CachedTileImage(getTileUrl(coordinates, options));
+      CachedTileImage(getTileUrl(coordinates, options), TileSources.instance.current.id);
 }
 
 @immutable
 class CachedTileImage extends ImageProvider<CachedTileImage> {
-  const CachedTileImage(this.url);
+  const CachedTileImage(this.url, this.sourceId);
   final String url;
+  final String sourceId;
 
   @override
   Future<CachedTileImage> obtainKey(ImageConfiguration configuration) =>
@@ -141,8 +181,8 @@ class CachedTileImage extends ImageProvider<CachedTileImage> {
       MultiFrameImageStreamCompleter(codec: _codec(decode), scale: 1.0, debugLabel: url);
 
   Future<ui.Codec> _codec(ImageDecoderCallback decode) async {
-    final bytes = await TileCache.instance.load(url);
-    if (bytes == null) throw StateError('Tile unavailable offline: $url');
+    final bytes = await TileCache.instance.load(url, sourceId);
+    if (bytes == null) throw StateError('Tile unavailable: ${url.split('?').first}');
     return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
   }
 

@@ -205,6 +205,7 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
               initialCenter: widget.route?.first ?? const LatLng(20.5937, 78.9629),
               initialZoom: widget.route == null ? 4 : 16,
               backgroundColor: AppColors.bg,
+              backgroundGridOptions: null, // plain dark background instead of a grid while tiles load
               interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onMapReady: () => _mapReady = true,
               onPositionChanged: (_, hasGesture) {

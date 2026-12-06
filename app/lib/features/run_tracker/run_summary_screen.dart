@@ -207,6 +207,7 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
               padding: const EdgeInsets.fromLTRB(40, 90, 40, 40),
             ),
             backgroundColor: AppColors.bg,
+            backgroundGridOptions: null, // plain dark background instead of a grid while tiles load
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
           ),
           children: [

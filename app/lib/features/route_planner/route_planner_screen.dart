@@ -14,6 +14,7 @@ import '../../core/map_animator.dart';
 import '../../core/map_tiles.dart';
 import '../../core/theme.dart';
 import '../../core/tile_cache.dart';
+import '../../core/tile_sources.dart';
 import '../../core/widgets/animated_loop_logo.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/gradient_action_button.dart';
@@ -74,11 +75,17 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     super.initState();
     _wakeServer();
     _refreshSaved();
+    TileSources.instance.addListener(_onTilesChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _useCurrentLocation());
+  }
+
+  void _onTilesChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    TileSources.instance.removeListener(_onTilesChanged);
     _reveal.dispose();
     _runner.dispose();
     _mover.dispose();
@@ -375,6 +382,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
             initialCenter: const LatLng(20.5937, 78.9629),
             initialZoom: 4,
             backgroundColor: AppColors.bg,
+            backgroundGridOptions: null, // plain dark background instead of a grid while tiles load
             interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
             onLongPress: (_, p) => _setStart(p),
             onMapReady: () {
@@ -488,6 +496,13 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
       text = 'Server unreachable · tap to retry';
       lead = const Icon(Icons.cloud_off_rounded, size: 16, color: AppColors.coral);
       onTap = _wakeServer;
+    } else if (TileSources.instance.allFailed) {
+      text = 'Map tiles unavailable (${TileSources.instance.lastError ?? 'unknown'}) · tap to retry';
+      lead = const Icon(Icons.layers_clear_rounded, size: 16, color: AppColors.coral);
+      onTap = () {
+        TileSources.instance.retry();
+        TileCache.instance.probeSources();
+      };
     } else if (_start == null) {
       text = 'Locating you… or long-press the map';
       lead = const Icon(Icons.touch_app_rounded, size: 16, color: AppColors.lime);
@@ -550,7 +565,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
                 ),
               ),
               const SizedBox(height: 10),
-              Text(tileAttribution, style: AppText.body(color: AppColors.textSecondary, size: 10)),
+              Text(TileSources.instance.current.attribution, style: AppText.body(color: AppColors.textSecondary, size: 10)),
             ]),
           ),
         ),

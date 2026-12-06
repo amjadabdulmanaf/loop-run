@@ -1,0 +1,133 @@
+import 'package:flutter/foundation.dart';
+
+import 'config.dart';
+
+/// One raster tile server.
+class TileSource {
+  const TileSource({
+    required this.id,
+    required this.urlTemplate,
+    required this.attribution,
+    this.subdomains = const [],
+    this.darken = false,
+    this.allowPrefetch = false,
+    this.maxNativeZoom = 19,
+  });
+
+  final String id;
+  final String urlTemplate;
+  final List<String> subdomains;
+
+  /// Light tiles get inverted on-device to match the dark UI.
+  final bool darken;
+
+  /// Whether the server's policy allows pre-downloading an area for offline use.
+  /// (OpenStreetMap's tile policy forbids bulk downloading.)
+  final bool allowPrefetch;
+  final int maxNativeZoom;
+  final String attribution;
+}
+
+/// Picks a working tile server and falls back automatically when one keeps
+/// failing (bad/missing key, blocked, retired URL...). Listen to it to rebuild maps.
+class TileSources extends ChangeNotifier {
+  TileSources._() : sources = _build();
+  static final TileSources instance = TileSources._();
+
+  final List<TileSource> sources;
+  int _index = 0;
+  int _failures = 0;
+  bool _hadSuccess = false;
+
+  /// Every source failed with an HTTP error.
+  bool allFailed = false;
+
+  /// Last error seen for the current source (for the UI / logs).
+  String? lastError;
+
+  TileSource get current => sources[_index];
+
+  static List<TileSource> _build() => [
+        if (hasCartoKey) ...[
+          const TileSource(
+            id: 'carto',
+            urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=$cartoKey',
+            attribution: '© OpenStreetMap contributors  © CARTO  · routes: openrouteservice',
+            allowPrefetch: true,
+            maxNativeZoom: 20,
+          ),
+          const TileSource(
+            id: 'carto-legacy',
+            urlTemplate: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key=$cartoKey',
+            attribution: '© OpenStreetMap contributors  © CARTO  · routes: openrouteservice',
+            allowPrefetch: true,
+            maxNativeZoom: 20,
+          ),
+        ],
+        const TileSource(
+          id: 'osm',
+          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          attribution: '© OpenStreetMap contributors  · routes: openrouteservice',
+          darken: true,
+        ),
+        const TileSource(
+          id: 'osm-hot',
+          urlTemplate: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
+          subdomains: ['a', 'b', 'c'],
+          attribution: '© OpenStreetMap contributors, Tiles HOT/OSM France  · routes: openrouteservice',
+          darken: true,
+        ),
+      ];
+
+  void reportSuccess(String sourceId) {
+    if (sourceId != current.id) return;
+    _failures = 0;
+    if (!_hadSuccess || allFailed) {
+      _hadSuccess = true;
+      allFailed = false;
+      lastError = null;
+      debugPrint('[tiles] using ${current.id}');
+      notifyListeners();
+    }
+  }
+
+  /// [httpStatus] == null means a network problem (offline, timeout): we never
+  /// switch servers for that, the cache covers it.
+  void reportFailure(String sourceId, {int? httpStatus, required String reason}) {
+    if (sourceId != current.id) return;
+    lastError = reason;
+    if (httpStatus == null) return;
+    // A server that already worked this session is only abandoned for auth errors.
+    if (_hadSuccess && httpStatus != 401 && httpStatus != 403) return;
+    if (++_failures < 3) return;
+    debugPrint('[tiles] ${current.id} keeps failing ($reason)');
+    if (_index < sources.length - 1) {
+      _index++;
+      _failures = 0;
+      _hadSuccess = false;
+      debugPrint('[tiles] falling back to ${current.id}');
+    } else {
+      allFailed = true;
+    }
+    notifyListeners();
+  }
+
+  /// Start over from the preferred source.
+  void retry() {
+    _index = 0;
+    _failures = 0;
+    _hadSuccess = false;
+    allFailed = false;
+    lastError = null;
+    notifyListeners();
+  }
+
+  /// Jump straight to a source (used by the startup probe).
+  void select(int index, {required bool working}) {
+    _index = index;
+    _failures = 0;
+    _hadSuccess = working;
+    allFailed = false;
+    notifyListeners();
+  }
+}
