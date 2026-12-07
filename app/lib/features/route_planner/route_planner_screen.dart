@@ -714,31 +714,37 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
         const SizedBox(height: 6),
         Row(children: [
           Expanded(
-            child: TextButton.icon(
-              onPressed: _freeRun,
-              icon: const Icon(Icons.all_inclusive_rounded, size: 18),
-              label: Text('Free ${_mode == TravelMode.run ? 'run' : 'walk'}', style: AppText.body(size: 14)),
-              style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
+            flex: 4,
+            child: _secondaryAction(
+              Icons.all_inclusive_rounded,
+              'Free ${_mode == TravelMode.run ? 'run' : 'walk'}',
+              _freeRun,
             ),
           ),
-          Expanded(
-            child: TextButton.icon(
-              onPressed: _openSaved,
-              icon: const Icon(Icons.favorite_border_rounded, size: 18),
-              label: Text('Saved', style: AppText.body(size: 14)),
-              style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
-            ),
-          ),
-          Expanded(
-            child: TextButton.icon(
-              onPressed: _importGpx,
-              icon: const Icon(Icons.file_open_outlined, size: 18),
-              label: Text('GPX', style: AppText.body(size: 14)),
-              style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
-            ),
-          ),
+          Expanded(flex: 3, child: _secondaryAction(Icons.favorite_border_rounded, 'Saved', _openSaved)),
+          Expanded(flex: 3, child: _secondaryAction(Icons.file_open_outlined, 'GPX', _importGpx)),
         ]),
       ],
+    );
+  }
+
+  /// Small text+icon action under "Find my loops"; always a single line
+  /// (shrinks slightly on very narrow screens instead of wrapping).
+  Widget _secondaryAction(IconData icon, String label, VoidCallback onPressed) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.textPrimary,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 6),
+          Text(label, maxLines: 1, softWrap: false, style: AppText.body(size: 14)),
+        ]),
+      ),
     );
   }
 
