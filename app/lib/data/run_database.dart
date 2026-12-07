@@ -21,6 +21,7 @@ class ActivityRecord {
     required this.routeDistanceM,
     required this.progress,
     this.route = const [],
+    this.sentToStravaAt,
   });
 
   final int id;
@@ -34,6 +35,11 @@ class ActivityRecord {
   final int? targetM;
   final double? routeDistanceM;
   final double progress;
+
+  /// When the user marked this activity as uploaded to Strava (null = not yet).
+  final DateTime? sentToStravaAt;
+
+  bool get sentToStrava => sentToStravaAt != null;
   final List<List<double>> route; // planned loop [[lat, lon]]
 
   double? get avgPaceSPerKm => distanceM >= 50 ? movingS / (distanceM / 1000) : null;
@@ -51,6 +57,9 @@ class ActivityRecord {
         targetM: r['target_m'] as int?,
         routeDistanceM: (r['route_distance_m'] as num?)?.toDouble(),
         progress: (r['progress'] as num).toDouble(),
+        sentToStravaAt: r['strava_sent_at'] == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(r['strava_sent_at'] as int),
         route: withRoute && r['route_json'] != null
             ? (jsonDecode(r['route_json'] as String) as List)
                 .map((e) => (e as List).map((v) => (v as num).toDouble()).toList())
@@ -116,10 +125,11 @@ class RunDatabase {
 
   Future<Database> get _database async => _db ??= await openDatabase(
         p.join(await getDatabasesPath(), 'looprun.db'),
-        version: 2,
+        version: 4,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onUpgrade: (db, oldVersion, _) async {
           if (oldVersion < 2) await _createSavedRoutes(db);
+          if (oldVersion < 4) await db.execute('ALTER TABLE activities ADD COLUMN strava_sent_at INTEGER');
         },
         onCreate: (db, _) async {
           await _createSavedRoutes(db);
@@ -136,7 +146,8 @@ class RunDatabase {
               target_m INTEGER,
               route_distance_m REAL,
               progress REAL NOT NULL DEFAULT 0,
-              route_json TEXT
+              route_json TEXT,
+              strava_sent_at INTEGER
             )''');
           await db.execute('''
             CREATE TABLE track_points(
@@ -288,7 +299,7 @@ class RunDatabase {
     final rows = await db.query('activities',
         columns: [
           'id', 'started_at', 'ended_at', 'mode', 'status', 'distance_m', 'moving_s',
-          'elapsed_s', 'target_m', 'route_distance_m', 'progress'
+          'elapsed_s', 'target_m', 'route_distance_m', 'progress', 'strava_sent_at'
         ],
         orderBy: 'started_at DESC');
     return rows.map(ActivityRecord.fromRow).toList();
@@ -319,6 +330,12 @@ class RunDatabase {
       ],
       [for (final r in splits) StoredSplit(r['km'] as int, r['duration_s'] as int)],
     );
+  }
+
+  Future<void> markSentToStrava(int id) async {
+    final db = await _database;
+    await db.update('activities', {'strava_sent_at': DateTime.now().millisecondsSinceEpoch},
+        where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> deleteActivity(int id) async {

@@ -82,18 +82,6 @@ class TileSources extends ChangeNotifier {
         ),
       ];
 
-  void reportSuccess(String sourceId) {
-    if (sourceId != current.id) return;
-    _failures = 0;
-    if (!_hadSuccess || allFailed) {
-      _hadSuccess = true;
-      allFailed = false;
-      lastError = null;
-      debugPrint('[tiles] using ${current.id}');
-      notifyListeners();
-    }
-  }
-
   /// [httpStatus] == null means a network problem (offline, timeout): we never
   /// switch servers for that, the cache covers it.
   void reportFailure(String sourceId, {int? httpStatus, required String reason}) {

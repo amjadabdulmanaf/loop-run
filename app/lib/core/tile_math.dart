@@ -67,11 +67,3 @@ String tileUrl(String template, TileXY t, {required List<String> subdomains, boo
     .replaceAll('{x}', '${t.x}')
     .replaceAll('{y}', '${t.y}')
     .replaceAll('{r}', retina ? '@2x' : '');
-
-/// File-safe cache key; the subdomain is dropped so a/b/c/d share one entry.
-String tileCacheKey(String url) {
-  final noQuery = url.split('?').first; // drop ?key=... so a new API key keeps the cache
-  final noScheme = noQuery.replaceFirst(RegExp(r'^https?://'), '');
-  final noSubdomain = noScheme.replaceFirst(RegExp(r'^[a-z]\.'), ''); // a./b./c. mirrors share one entry
-  return noSubdomain.replaceAll(RegExp(r'[^A-Za-z0-9@]'), '_');
-}

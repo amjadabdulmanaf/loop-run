@@ -1,13 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../core/downloads.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../core/map_tiles.dart';
@@ -16,7 +12,8 @@ import '../../core/widgets/confirm_delete.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/gradient_action_button.dart';
 import '../../data/run_database.dart';
-import 'gpx.dart';
+import '../strava/strava_widgets.dart';
+import 'activity_gpx.dart';
 
 class RunSummaryScreen extends StatefulWidget {
   const RunSummaryScreen({super.key, required this.activityId, this.celebrate = false});
@@ -60,27 +57,12 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
     setState(() => _sharing = true);
     try {
       final a = d.activity;
-      final type = a.mode == 'walk' ? 'walking' : 'running';
-      final name = 'LoopRun ${a.mode == 'walk' ? 'walk' : 'run'} · ${formatDateTime(a.startedAt)}';
-      final gpx = buildGpx(
-        name: name,
-        type: type,
-        startedAt: a.startedAt,
-        points: [
-          for (final pt in d.points)
-            GpxPoint(lat: pt.lat, lon: pt.lon, time: pt.time, ele: pt.altitude, segment: pt.segment),
-        ],
-      );
       final t = a.startedAt;
       String two(int v) => v.toString().padLeft(2, '0');
-      final file = File(p.join((await getTemporaryDirectory()).path,
-          'LoopRun_${t.year}-${two(t.month)}-${two(t.day)}_${two(t.hour)}${two(t.minute)}.gpx'));
-      await file.writeAsString(gpx);
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'application/gpx+xml')],
-          subject: name,
-        ),
+      await Downloads.share(
+        'LoopRun_${t.year}-${two(t.month)}-${two(t.day)}_${two(t.hour)}${two(t.minute)}.gpx',
+        activityGpx(d),
+        subject: 'LoopRun · ${activityTitle(a)} · ${formatDateTime(a.startedAt)}',
       );
     } catch (e) {
       if (mounted) {
@@ -145,6 +127,11 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
               ),
             const SizedBox(height: 20),
             _statsGrid(d),
+            const SizedBox(height: 16),
+            StravaUploadCard(detail: d)
+                .animate()
+                .fadeIn(delay: 700.ms, duration: 400.ms)
+                .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
             const SizedBox(height: 26),
             if (d.splits.isNotEmpty) ...[
               Text('SPLITS', style: AppText.label()),

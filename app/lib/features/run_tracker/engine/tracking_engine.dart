@@ -158,10 +158,7 @@ class TrackingEngine {
 
   Stream<RunSnapshot> get snapshots => _controller.stream;
   RunStatus get status => _status;
-  DateTime? get startedAt => _startedAt;
   DateTime? get endedAt => _endedAt;
-  List<TrackPoint> get points => List.unmodifiable(_points);
-  List<Split> get splits => List.unmodifiable(_splits);
 
   /// Recorded track split at manual pauses.
   List<List<GeoPoint>> get trailSegments {

@@ -70,11 +70,11 @@ Needs a region `.osm.pbf` extract and ~3 GB RAM. Geocoding is not included when 
    Render reads `render.yaml` and creates the `looprun-api` web service (Docker, free plan).
 3. When asked, paste your `ORS_API_KEY`.
 4. After the build, open `https://<your-service>.onrender.com/health`.
-5. Build the app against it:
-   `flutter run --dart-define=API_BASE_URL=https://<your-service>.onrender.com`
+5. Put that URL in `app/.env` as `API_BASE_URL` and run the app with
+   `flutter run --dart-define-from-file=.env` (see app/README.md).
 
 Notes: the free instance sleeps after 15 min idle and takes up to ~1 min to wake. The app
-pings `/health` on launch so it's usually awake by the time you tap Generate. No Redis on
+pings `/health` on launch so it's usually awake by the time you tap Find my loops. No Redis on
 Render (the API runs fine without a cache). Every push to `main` redeploys automatically.
 
 ## 3. Mobile app (Flutter)
@@ -87,7 +87,14 @@ With the Render deployment your phone just uses the HTTPS URL. For testing again
 local Docker backend see [docs/networking.md](docs/networking.md) (emulator works out of the
 box via `10.0.2.2`).
 
-## Roadmap
+## Strava upload
+
+Free and manual: **Upload to Strava** on an activity summary saves the run as
+`Download/LoopRun/LoopRun_<date>.gpx` and opens Strava's upload page (strava.com/upload/select)
+with a short guide; pick the file there. "I've uploaded it" marks the activity (STRAVA ✓ in History).
+No Strava API app or subscription is needed.
+
+## Status
 - [x] Backend: loop builder, geocoding, cache, tests, Render blueprint, gzip + geometry simplification
 - [x] App: route planner (location, search, distance, 3 loop options, shuffle, server wake-up)
 - [x] App: dark neon redesign with animations (splash, route reveal, carousel, countdown)
@@ -95,5 +102,5 @@ box via `10.0.2.2`).
 - [x] App: activity summary + history (on-device SQLite)
 - [x] GPX export / share
 - [x] Voice coach, saved (favourite) loops, free run without a planned loop, settings
-- [x] Offline map tiles (own disk cache + pre-download around the loop), GPX route import
-- [ ] Cloud sync / accounts (optional, needs a hosted Postgres)
+- [x] Offline map tiles (flutter_map disk cache + pre-download around the loop), GPX route import
+- [x] Strava upload (free manual flow: save GPX + Strava upload page)

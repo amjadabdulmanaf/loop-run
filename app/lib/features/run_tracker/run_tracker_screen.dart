@@ -114,9 +114,6 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
         });
       case ErrorEvent(:final message):
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-      case OffRouteEvent():
-      case AutoPauseEvent():
-        break; // reflected in the snapshot
     }
   }
 

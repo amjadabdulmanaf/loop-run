@@ -21,16 +21,6 @@ class SplitEvent extends RunEvent {
   final Split split;
 }
 
-class OffRouteEvent extends RunEvent {
-  OffRouteEvent(this.offRoute);
-  final bool offRoute;
-}
-
-class AutoPauseEvent extends RunEvent {
-  AutoPauseEvent(this.paused);
-  final bool paused;
-}
-
 class ErrorEvent extends RunEvent {
   ErrorEvent(this.message);
   final String message;
@@ -111,12 +101,10 @@ class RunSession extends ChangeNotifier {
           HapticFeedback.lightImpact();
           voice.say(VoicePhrases.backOnRoute);
         }
-        _events.add(OffRouteEvent(off));
       }
       ..onAutoPauseChanged = (p) {
         HapticFeedback.mediumImpact();
         voice.say(p ? VoicePhrases.autoPaused : VoicePhrases.resumed);
-        _events.add(AutoPauseEvent(p));
       };
 
     _snaps = engine.snapshots.listen((s) {

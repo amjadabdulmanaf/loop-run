@@ -10,6 +10,7 @@ import '../../core/widgets/confirm_delete.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../data/run_database.dart';
 import '../run_tracker/run_summary_screen.dart';
+import '../strava/strava_widgets.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -40,6 +41,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   void _openSettings() {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => const _SettingsSheet(),
@@ -268,6 +271,17 @@ class _ActivityTile extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text('INTERRUPTED', style: AppText.label(color: AppColors.coral)),
                     ],
+                    if (a.sentToStrava) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: stravaOrange.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text('STRAVA ✓', style: AppText.label(color: stravaOrange)),
+                      ),
+                    ],
                   ]),
                   const SizedBox(height: 6),
                   Text(
@@ -295,7 +309,7 @@ class _SettingsSheet extends StatelessWidget {
     return SafeArea(
       child: ListenableBuilder(
         listenable: settings,
-        builder: (_, __) => Padding(
+        builder: (_, __) => SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Center(

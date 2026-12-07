@@ -11,14 +11,11 @@ void main() {
     expect(latToTileY(51.5074, 10), 340);
   });
 
-  test('url template + cache key ignores subdomain', () {
+  test('url template', () {
     const t = TileXY(17, 93000, 61000);
     final a = tileUrl('https://{s}.example.com/{z}/{x}/{y}{r}.png', t, subdomains: ['a', 'b'], retina: true);
     expect(a, 'https://a.example.com/17/93000/61000@2x.png');
-    final b = a.replaceFirst('https://a.', 'https://b.');
-    expect(tileCacheKey(a), tileCacheKey(b));
-    expect(tileCacheKey(a).contains('/'), isFalse);
-    expect(tileCacheKey('https://x.com/1/2/3.png?key=abc'), tileCacheKey('https://x.com/1/2/3.png?key=other'));
+    expect(tileUrl('https://x.com/{z}/{x}/{y}.png', t, subdomains: const []), 'https://x.com/17/93000/61000.png');
   });
 
   test('tiles around a 3 km loop stay small', () {

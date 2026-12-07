@@ -2,122 +2,124 @@
 
 Dark "night run" design: neon lime on near-black, Space Grotesk numerals, motion everywhere.
 
-## First-time setup
+## Setup
 
-Only `lib/`, `tool/` and `pubspec.yaml` are in the repo. Generate the Android project once:
+The Android project is in the repo and already configured (permissions, icon, splash, signing).
 
 ```bash
 cd app
-flutter create --project-name looprun --org com.looprun --platforms android .
-dart run tool/setup_android.dart      # permissions, label, dark launch screen
+cp .env.example .env      # then edit .env
 flutter pub get
 ```
 
-`flutter create` keeps the existing `lib/` and `pubspec.yaml`. Requires Flutter 3.27+.
 If `pub get` reports version conflicts: `flutter pub upgrade --major-versions`.
 
-## Configuration (`app/.env`, not committed)
-
-```bash
-cp .env.example .env      # then edit .env
-```
+### Configuration (`app/.env`, not committed)
 
 | Key | What |
 |---|---|
 | `API_BASE_URL` | Backend URL (your Render URL, or `http://10.0.2.2:8080` for local Docker on the emulator) |
-| `CARTO_KEY` | Free CARTO basemap key (https://carto.com/basemaps/apikey). Empty = OpenStreetMap tiles, darkened on-device, no offline pre-download |
+| `CARTO_KEY` | Free CARTO basemap key (https://carto.com/basemaps/apikey). Empty = OpenStreetMap tiles in the gray style, no offline pre-download |
 
 Pass it to every run/build with `--dart-define-from-file=.env` (already set in `.vscode/launch.json`).
-The values are compiled into the APK, so treat them as "not in git", not as truly secret.
+The values are compiled into the APK: "not in git", not truly secret.
 
 ## Run
 
 ```bash
-# Android emulator against local Docker backend
-flutter run
-
-# Phone against Render
 flutter run --dart-define-from-file=.env
-
-# Release APK (smaller, smoother animations than debug)
-flutter build apk --release --split-per-abi --dart-define-from-file=.env
 ```
 
-### Tests
+Animations look janky in **debug** mode; judge smoothness with `--profile` or `--release`.
+
+## Release build
+
+1. One-time: create `android/upload-keystore.jks` with `keytool` and copy
+   `android/key.properties.example` to `android/key.properties` (both git-ignored; back them up).
+   Without them, release builds are signed with the debug key.
+2. Build:
 
 ```bash
-flutter test        # tracking engine, GPX export/import, tile maths, voice phrases, formatters
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define-from-file=.env
 ```
 
-Animations look janky in **debug** mode; judge smoothness with `flutter run --profile` or a release build.
+Install `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Keep `build/symbols` per release
+(needed to read obfuscated crash traces). For the Play Store use `flutter build appbundle` with the
+same flags. Code/resource shrinking (R8) is enabled in `android/app/build.gradle.kts`.
+
+## Tests
+
+```bash
+flutter test   # tracking engine, GPX export/import, tile maths, tile fallback, voice phrases, formatters
+```
+
+## Features
+
+**Planning**
+- Opens instantly at your last known location, then refines it with a fresh GPS fix in the background.
+- Run / Walk, distance 0.5–21 km, **Find my loops** → 3 loops from the backend, **Shuffle** for new ones.
+- Start from your location, a long-pressed point, a searched place, a **saved loop** (heart), or an
+  imported **GPX** route.
+- **Free run / walk** without a planned loop.
+- The start point and loops are always kept in view above the bottom sheet.
+- System back from the loop picker returns to the planner.
+
+**Running**
+- GPS runs as an Android **foreground service**, so tracking continues with the screen off
+  (only "while using the app" location permission needed; allow notifications on Android 13+ to see it).
+- Filtering: drop >25 m accuracy, impossible jumps (>12 m/s, 6 m/s walking), jitter under 3 m;
+  auto-pause after 10 s stopped (toggle in Settings).
+- Live distance, time, pace, average pace, GPS quality, loop progress.
+- Off-route alert (>40 m for 8 s, clears under 25 m), km splits, **voice coach** (mute on the run screen).
+- Finish = pause, then hold the finish button.
+- Every point is saved immediately to SQLite; a killed app leaves an "interrupted" activity.
+
+**After the run**
+- Summary: map replay, stats, splits, **GPX export** (share), **delete**.
+- **Upload to Strava** (free, manual): saves `Download/LoopRun/LoopRun_<date>.gpx`, opens
+  strava.com's upload page with a 3-step guide; "I've uploaded it" marks it (STRAVA ✓ in History).
+- History: weekly total, all activities, swipe left or long-press to delete; Settings (tune icon):
+  voice coach and auto-pause defaults.
+
+**Maps**
+- Tiles: CARTO dark (with `CARTO_KEY`), automatic fallback to OpenStreetMap / OSM France in a gray
+  style when a server fails; a chip explains if no server answers.
+- flutter_map's built-in disk cache keeps every viewed tile; with CARTO, tapping Start
+  pre-downloads the area around the loop for offline use.
+
+**Look & feel**
+- App icon (adaptive + Android 13 themed), dark system splash handing off to an animated splash.
+- Motion: self-drawing logo, sliding Run/Walk pill, counting numbers, loops drawing onto the map,
+  runner dot, staggered cards, 3·2·1·GO countdown, pulsing markers, hold-to-finish ring.
 
 ## Structure
 
 ```
 lib/
-  main.dart                   edge-to-edge, portrait, theme
+  main.dart                      startup (settings, tile probe), theme, splash
   core/
-    theme.dart                colours, typography, slider theme
-    map_animator.dart         eased camera moves
-    api_client.dart, config.dart, format.dart
-    widgets/                  animated loop logo, glass buttons, gradient button, pulsing marker
+    config.dart                  API URL, CARTO key, user agent, paces
+    theme.dart, format.dart      colours/typography, number & date formatting
+    settings.dart                voice, auto-pause, last location (shared_preferences)
+    api_client.dart              backend: wake-up, loops, place search
+    map_animator.dart            eased camera moves, keep points above overlays
+    map_tiles.dart               the app's tile layer + gray style
+    tile_sources.dart            tile servers and automatic fallback
+    tile_cache.dart, tile_math.dart  startup probe, pre-download into flutter_map's cache
+    downloads.dart               save to Download/LoopRun, share-sheet fallback
+    widgets/                     logo, brand mark, buttons, markers, delete dialog
+  data/run_database.dart         SQLite: activities, track points, splits, saved loops
   features/
-    splash/                   self-drawing logo intro
-    route_planner/            planner screen + widgets
-      widgets/                mode toggle, distance picker, route carousel, countdown, search sheet
+    splash/                      animated splash
+    route_planner/               planner screen, models, location, GPX import, widgets
     run_tracker/
-      engine/                 pure-Dart tracking engine + route matcher (unit-tested)
-      run_session.dart        GPS foreground service -> engine -> SQLite, haptics
-      run_tracker_screen.dart live run UI
-      run_summary_screen.dart post-run summary (map replay, stats, splits)
-    history/                  list of saved activities
-  data/run_database.dart      on-device SQLite (activities, track points, splits)
-tool/setup_android.dart       one-off Android manifest patcher
+      engine/                    pure-Dart tracking engine + route matcher (unit-tested)
+      run_session.dart           GPS service -> engine -> SQLite, haptics, voice
+      run_tracker_screen.dart    live run UI
+      run_summary_screen.dart    summary, export, delete
+      gpx.dart, activity_gpx.dart  GPX writer and activity naming
+      voice_coach.dart, voice_phrases.dart
+    history/                     activities list + settings sheet
+    strava/strava_widgets.dart   Upload to Strava card + guide
+android/.../MainActivity.kt      "save to Downloads" (MediaStore) for the Strava flow
 ```
-
-## Live tracking (how it works)
-- GPS runs as an Android **foreground service** (ongoing notification), so tracking continues
-  with the screen off. Only "while using the app" location permission is needed.
-  On Android 13+ allow notifications for LoopRun to see the tracking notification.
-- Each fix goes through the engine: drop >25 m accuracy, drop impossible jumps (>12 m/s,
-  6 m/s when walking), ignore jitter under 3 m, auto-pause after 10 s stopped.
-- Every accepted point is written to SQLite immediately; totals are checkpointed every 15 s.
-  A killed app leaves an "interrupted" activity in history with everything up to that point.
-- Off-route: more than 40 m from the loop for 8 s → double vibration + banner;
-  back under 25 m clears it. Loop progress only moves forward along the route.
-- Splits every km with a vibration and a pop-up.
-- Finish = pause, then hold the finish button (prevents accidental stops).
-
-## More features
-- **Voice coach** (text-to-speech): start, every km split + average pace, halfway,
-  loop complete, off-route / back on route, pause / resume, finish summary.
-  Mute from the run screen; default in Settings (History → tune icon).
-- **Saved loops**: heart a loop in the picker; reopen from "Saved loops" under the
-  Find button. Saved loops survive across sessions (SQLite `saved_routes`).
-- **Free run / walk**: record without a planned loop.
-- **GPX export**: share icon on any activity summary → Strava, Garmin, Komoot, Drive…
-- **Settings**: voice coach and auto-pause defaults (stored with shared_preferences).
-- **Offline maps**: every tile you see is cached on the phone (up to ~250 MB, oldest pruned).
-  Tapping Start pre-downloads the area around the loop (zoom 13–17, usually under 100 tiles);
-  a free run pre-downloads ~1.5 km around you. No signal mid-run → the map still shows.
-  Our own cache (`core/tile_cache.dart`), no GPL dependency.
-- **GPX import**: "GPX" under the Find button loads a .gpx (Strava/Garmin/Komoot route or a past
-  activity) as the route to follow, with off-route alerts and progress like a generated loop.
-
-## Motion inventory
-- Splash: logo track draws itself, wordmark slides up, zoom-fade into the map
-- Header slides down, bottom panel slides up on open; panel blurs the map behind it
-- Start point: pulsing radar rings
-- Run/Walk: sliding neon pill with springy overshoot
-- Distance: number counts to the new value, estimated time flips, haptic tick per 0.5 km
-- Find loops: shimmering button with a comet-loop loader
-- Loops draw themselves onto the map, camera glides to fit, a runner dot laps the selected loop
-- Cards stagger in, scale and glow when selected; swiping cards switches the route
-- Start: 3 · 2 · 1 · GO countdown with haptics
-- Run screen: live distance counts up, blinking REC dot, GPS bars, loop progress bar fills,
-  completed part of the loop lights up, white GPS trail, off-route banner slides in,
-  km split pop-ups, pause/resume controls morph, hold-to-finish ring
-- Summary: recorded track replays onto the map, stat tiles count up, split bars grow
-- History: weekly total counts up, cards stagger in, swipe left to delete
-
-Map: CARTO dark basemap (OpenStreetMap data), attribution shown in the panel.

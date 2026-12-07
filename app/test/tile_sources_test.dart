@@ -33,7 +33,7 @@ void main() {
   });
 
   test('a working server is not abandoned for a few 404s', () {
-    ts.reportSuccess('osm');
+    ts.select(0, working: true); // the startup probe found osm working
     for (var i = 0; i < 5; i++) {
       ts.reportFailure('osm', httpStatus: 404, reason: 'HTTP 404');
     }
