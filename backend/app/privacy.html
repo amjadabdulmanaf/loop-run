@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoopRun – Privacy Policy</title>
+<style>
+  body { background:#0A0C10; color:#E8ECF2; font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin:0; }
+  main { max-width:720px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { color:#C6FF3D; margin-bottom:4px; } h2 { margin-top:32px; font-size:20px; }
+  .muted { color:#9AA3B2; } a { color:#C6FF3D; } li { margin:6px 0; }
+</style>
+</head>
+<body><main>
+<h1>LoopRun Privacy Policy</h1>
+<p class="muted">Effective date: 7 December 2026</p>
+
+<p>LoopRun ("the app") is a personal, non-commercial running and walking app developed by Amjad
+(<a href="mailto:amjadis@live.com">amjadis@live.com</a>). This policy explains what data the app uses and why.
+LoopRun has no user accounts, no advertising and no analytics or tracking SDKs.</p>
+
+<h2>1. Location data</h2>
+<ul>
+  <li><b>Precise location</b> is used to show where you are on the map, to generate loop routes that start at your position,
+      and to record your run or walk (distance, pace and the path you took).</li>
+  <li><b>Background use:</b> while an activity is being recorded, location is collected through a foreground service with a
+      visible notification, so tracking continues when the screen is off. Tracking stops when you finish or discard the activity.</li>
+  <li>Your <b>last known position</b> is stored on your device so the map opens quickly.</li>
+</ul>
+
+<h2>2. Data sent off your device</h2>
+<ul>
+  <li><b>Route generation:</b> when you ask for loops, the start coordinates, chosen distance and mode (run/walk) are sent over HTTPS to
+      the LoopRun route server (hosted on Render), which forwards them to the openrouteservice API operated by HeiGIT gGmbH
+      to calculate routes. Place searches send your search text (and your approximate position, to rank nearby results) the same way.
+      The server keeps generated routes in a temporary cache for up to 24 hours to reduce repeated requests; it does not store
+      who made a request and does not keep your recorded activities.</li>
+  <li><b>Map tiles:</b> map images are downloaded from CARTO or OpenStreetMap tile servers. As with any web request, these providers
+      receive your IP address and the map area being viewed.</li>
+  <li>The hosting and routing providers may keep standard server logs (such as IP address and request time) under their own policies.</li>
+</ul>
+
+<h2>3. Data stored only on your device</h2>
+<p>Recorded activities (GPS track, splits, time, distance), saved loops and your settings are stored in a local database on your phone.
+They are never uploaded by the app. Uninstalling the app or deleting an activity removes this data.</p>
+
+<h2>4. Sharing and Strava</h2>
+<p>The app only exports data when you ask it to: sharing an activity or saving a GPX file to your Downloads folder. If you upload that
+file to Strava or another service, you do it yourself through that service, and its privacy policy applies.</p>
+
+<h2>5. What we do not do</h2>
+<ul>
+  <li>No selling or renting of data, no advertising, no profiling.</li>
+  <li>No collection of names, emails, contacts, health records or device identifiers by the app.</li>
+</ul>
+
+<h2>6. Permissions</h2>
+<ul>
+  <li><b>Location (precise)</b>: map position, loop generation and activity tracking.</li>
+  <li><b>Foreground service / notifications</b>: keep tracking active during an activity and show the tracking notification.</li>
+  <li><b>Internet</b>: route generation, place search and map tiles.</li>
+</ul>
+
+<h2>7. Security and retention</h2>
+<p>All network requests made by the app use HTTPS. Cached routes on the server expire automatically within 24 hours.
+On-device data stays until you delete it or uninstall the app.</p>
+
+<h2>8. Children</h2>
+<p>LoopRun is not directed at children under 13 and does not knowingly collect their data.</p>
+
+<h2>9. Your choices</h2>
+<p>You can deny or revoke location permission in Android settings (the app then cannot generate loops from your position or record
+activities), delete individual activities in the app, or uninstall the app to remove all local data.</p>
+
+<h2>10. Changes and contact</h2>
+<p>If this policy changes, the updated version will be posted at this address with a new effective date.
+Questions: <a href="mailto:amjadis@live.com">amjadis@live.com</a></p>
+</main></body>
+</html>

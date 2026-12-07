@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/settings.dart';
 import '../../core/theme.dart';
@@ -344,6 +346,14 @@ class _SettingsSheet extends StatelessWidget {
                 HapticFeedback.selectionClick();
                 settings.setAutoPause(v);
               },
+            ),
+            const Divider(height: 24),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.textSecondary),
+              title: Text('Privacy policy', style: AppText.body(size: 16)),
+              trailing: const Icon(Icons.open_in_new, size: 18, color: AppColors.textSecondary),
+              onTap: () => launchUrl(Uri.parse(privacyPolicyUrl), mode: LaunchMode.externalApplication),
             ),
           ]),
         ),

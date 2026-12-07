@@ -1,9 +1,11 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import HTMLResponse
 
 from .cache import Cache
 from .config import get_settings
@@ -14,6 +16,7 @@ from .schemas import GeocodeResult, LoopOption, LoopRequest, LoopResponse
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
+PRIVACY_HTML = (Path(__file__).parent / "privacy.html").read_text(encoding="utf-8")
 
 
 @asynccontextmanager
@@ -29,7 +32,7 @@ async def lifespan(app: FastAPI):
     await cache.close()
 
 
-app = FastAPI(title="LoopRun route API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="LoopRun route API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
@@ -43,6 +46,12 @@ async def health():
         "geocode_base_url": settings.geocode_base_url,
         "ors_key_set": bool(settings.ors_api_key),
     }
+
+
+@app.get("/privacy", response_class=HTMLResponse, include_in_schema=False)
+async def privacy():
+    """Public privacy policy, linked from the app and the Google Play listing."""
+    return HTMLResponse(PRIVACY_HTML)
 
 
 @app.post("/routes/loop", response_model=LoopResponse)

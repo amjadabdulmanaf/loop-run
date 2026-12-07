@@ -28,3 +28,11 @@ def test_health():
         r = client.get("/health")
         assert r.status_code == 200
         assert r.json()["status"] == "ok"
+
+
+def test_privacy_page():
+    with TestClient(main.app) as client:
+        r = client.get("/privacy")
+        assert r.status_code == 200
+        assert "text/html" in r.headers["content-type"]
+        assert "Privacy Policy" in r.text

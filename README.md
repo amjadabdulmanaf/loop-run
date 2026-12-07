@@ -104,3 +104,7 @@ No Strava API app or subscription is needed.
 - [x] Voice coach, saved (favourite) loops, free run without a planned loop, settings
 - [x] Offline map tiles (flutter_map disk cache + pre-download around the loop), GPX route import
 - [x] Strava upload (free manual flow: save GPX + Strava upload page)
+
+## Publishing
+
+Google Play submission checklist, store text and declaration answers: [docs/play-store.md](docs/play-store.md). The privacy policy is served by the backend at `/privacy`.
