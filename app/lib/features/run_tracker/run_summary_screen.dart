@@ -100,11 +100,12 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
   Widget _content(ActivityDetail d) {
     final a = d.activity;
     final bottom = MediaQuery.of(context).padding.bottom;
-    return Stack(children: [
+    final stack = Stack(children: [
       CustomScrollView(slivers: [
         SliverToBoxAdapter(child: _mapHeader(d)),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(20, 4, 20, 110 + bottom),
+          // The Done button lives in its own bar below (never over the content).
+          padding: EdgeInsets.fromLTRB(20, 4, 20, widget.celebrate ? 24 : 24 + bottom),
           sliver: SliverList.list(children: [
             if (widget.celebrate)
               Row(children: [
@@ -170,16 +171,21 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
           onTap: widget.celebrate ? _done : () => Navigator.of(context).pop(),
         ),
       ),
-      if (widget.celebrate)
-        Positioned(
-          left: 20,
-          right: 20,
-          bottom: 20 + bottom,
-          child: GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
-              .animate()
-              .fadeIn(delay: 900.ms)
-              .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
+    ]);
+    if (!widget.celebrate) return stack;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: stack),
+      Container(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
+        decoration: const BoxDecoration(
+          color: AppColors.bg,
+          border: Border(top: BorderSide(color: AppColors.border)),
         ),
+        child: GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
+            .animate()
+            .fadeIn(delay: 900.ms)
+            .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
+      ),
     ]);
   }
 
