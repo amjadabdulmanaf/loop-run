@@ -701,56 +701,57 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen>
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + bottomInset),
-          decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.86),
-            border: const Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2)),
+            padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + bottomInset),
+            decoration: BoxDecoration(
+              color: AppColors.surface.withValues(alpha: 0.86),
+              border: const Border(top: BorderSide(color: AppColors.border)),
             ),
-            const SizedBox(height: 14),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.bottomCenter,
-              child: AnimatedSwitcher(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2)),
+              ),
+              const SizedBox(height: 14),
+              AnimatedSize(
                 duration: const Duration(milliseconds: 380),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (c, a) => FadeTransition(
-                  opacity: a,
-                  child: SlideTransition(
-                    position:
-                        Tween(begin: const Offset(0, 0.08), end: Offset.zero)
-                            .animate(a),
-                    child: c,
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.bottomCenter,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 380),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (c, a) => FadeTransition(
+                    opacity: a,
+                    child: SlideTransition(
+                      position:
+                          Tween(begin: const Offset(0, 0.08), end: Offset.zero)
+                              .animate(a),
+                      child: c,
+                    ),
+                  ),
+                  child: _options.isEmpty ? _planView() : _chooseView(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              // Always one line: shrinks slightly on narrow screens instead of wrapping.
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    TileSources.instance.current.attribution,
+                    maxLines: 1,
+                    softWrap: false,
+                    style:
+                        AppText.body(color: AppColors.textSecondary, size: 10),
                   ),
                 ),
-                child: _options.isEmpty ? _planView() : _chooseView(),
               ),
-            ),
-            const SizedBox(height: 10),
-            // Always one line: shrinks slightly on narrow screens instead of wrapping.
-            SizedBox(
-              width: double.infinity,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  TileSources.instance.current.attribution,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: AppText.body(color: AppColors.textSecondary, size: 10),
-                ),
-              ),
-            ),
-          ]),
-        ),
+            ]),
+          ),
         ),
       ),
     )
