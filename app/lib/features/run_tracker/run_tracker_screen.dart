@@ -269,6 +269,7 @@ class _RunTrackerScreenState extends State<RunTrackerScreen>
                   widget.route?.first ?? const LatLng(20.5937, 78.9629),
               initialZoom: widget.route == null ? 4 : 16,
               backgroundColor: AppColors.bg,
+              maxZoom: 20, // closer than street level adds nothing
               backgroundGridOptions:
                   null, // plain dark background instead of a grid while tiles load
               interactionOptions: const InteractionOptions(

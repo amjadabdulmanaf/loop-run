@@ -59,14 +59,15 @@ class _AppTileLayerState extends State<AppTileLayer> {
     if (mounted) setState(() {});
   }
 
-  void _onTileError(String sourceId, Object error) {
+  void _onTileError(String sourceId, TileImage tile, Object error) {
     final http = error is NetworkImageLoadException ? error : null;
     final reason = http != null
         ? 'HTTP ${http.statusCode} from ${http.uri.host}'
         : 'network error (${error.runtimeType})';
-    TileSources.instance
-        .reportFailure(sourceId, httpStatus: http?.statusCode, reason: reason);
+    TileSources.instance.reportFailure(sourceId,
+        httpStatus: http?.statusCode, zoom: tile.coordinates.z, reason: reason);
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +88,7 @@ class _AppTileLayerState extends State<AppTileLayer> {
       tileProvider: _provider,
       maxNativeZoom: s.maxNativeZoom,
       evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
-      errorTileCallback: (tile, error, stackTrace) => _onTileError(s.id, error),
+      errorTileCallback: (tile, error, stackTrace) => _onTileError(s.id, tile, error),
       tileBuilder: s.darken ? grayRoadsTileBuilder : null,
     );
   }

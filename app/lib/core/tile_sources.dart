@@ -11,7 +11,7 @@ class TileSource {
     this.subdomains = const [],
     this.darken = false,
     this.allowPrefetch = false,
-    this.maxNativeZoom = 19,
+    this.maxNativeZoom = 18, // +1 on retina screens = OSM's deepest level (19)
   });
 
   final String id;
@@ -74,7 +74,7 @@ class TileSources extends ChangeNotifier {
             attribution:
                 '© OpenStreetMap contributors · © CARTO · Routes: openrouteservice',
             allowPrefetch: true,
-            maxNativeZoom: 20,
+            maxNativeZoom: 19, // +1 on retina screens = CARTO's deepest level (20)
           ),
           const TileSource(
             id: 'carto-legacy',
@@ -83,7 +83,7 @@ class TileSources extends ChangeNotifier {
             attribution:
                 '© OpenStreetMap contributors · © CARTO · Routes: openrouteservice',
             allowPrefetch: true,
-            maxNativeZoom: 20,
+            maxNativeZoom: 19, // +1 on retina screens = CARTO's deepest level (20)
           ),
         ],
         const TileSource(
@@ -103,13 +103,19 @@ class TileSources extends ChangeNotifier {
         ),
       ];
 
+  /// Tiles deeper than this never trigger a fallback: a broken key or a blocked
+  /// server also fails at low zooms, while close-up zooms can be missing on an
+  /// otherwise healthy server.
+  static const int failoverMaxZoom = 16;
+
   /// [httpStatus] == null means a network problem (offline, timeout): we never
   /// switch servers for that, the cache covers it.
   void reportFailure(String sourceId,
-      {int? httpStatus, required String reason}) {
+      {int? httpStatus, int? zoom, required String reason}) {
     if (sourceId != current.id) return;
     lastError = reason;
     if (httpStatus == null) return;
+    if (zoom != null && zoom > failoverMaxZoom) return;
     // A server that already worked this session is only abandoned for auth errors.
     if (_hadSuccess && httpStatus != 401 && httpStatus != 403) return;
     if (++_failures < 3) return;

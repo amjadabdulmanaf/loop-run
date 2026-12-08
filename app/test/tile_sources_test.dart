@@ -56,4 +56,16 @@ void main() {
     expect(ts.usingFallback, isTrue);
     expect(ts.statusText, contains('no CARTO_KEY'));
   });
+
+  test('close-up zoom failures never trigger a fallback', () {
+    ts.select(0, working: false); // e.g. the startup probe timed out
+    for (var i = 0; i < 10; i++) {
+      ts.reportFailure('osm', httpStatus: 404, zoom: 20, reason: 'HTTP 404');
+    }
+    expect(ts.current.id, 'osm');
+    for (var i = 0; i < 3; i++) {
+      ts.reportFailure('osm', httpStatus: 403, zoom: 12, reason: 'HTTP 403');
+    }
+    expect(ts.current.id, 'osm-hot'); // a real outage still falls back
+  });
 }
