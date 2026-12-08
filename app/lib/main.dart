@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'core/settings.dart';
 import 'core/theme.dart';
@@ -12,11 +11,10 @@ import 'features/splash/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Fonts ship with the app (assets/google_fonts): never download them.
-  GoogleFonts.config.allowRuntimeFetching = false;
+  // Licence of the bundled Inter / Space Grotesk fonts (shown on the licences page).
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['google_fonts'],
-        await rootBundle.loadString('assets/google_fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(
+        ['Inter', 'Space Grotesk'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   await AppSettings.instance.load();
   unawaited(TileCache.instance

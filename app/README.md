@@ -96,7 +96,7 @@ flutter test   # tracking engine, GPX export/import, tile maths, tile fallback, 
 
 ```
 lib/
-  main.dart                      startup (bundled fonts, settings, tile probe), theme, splash
+  main.dart                      startup (font licence, settings, tile probe), theme, splash
   core/
     config.dart                  API URL, CARTO key, user agent, paces
     theme.dart, format.dart      colours/typography, number & date formatting
@@ -122,5 +122,5 @@ lib/
     history/                     activities list + settings sheet
     strava/strava_widgets.dart   Upload to Strava card + guide
 android/.../MainActivity.kt      "save to Downloads" (MediaStore) for the Strava flow
-assets/google_fonts/             bundled Inter + Space Grotesk (Latin subset, OFL): no runtime font download
+assets/fonts/                    bundled Inter + Space Grotesk (Latin subset, OFL), declared in pubspec.yaml
 ```

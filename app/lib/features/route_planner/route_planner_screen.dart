@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -697,12 +698,12 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen>
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        // Near-opaque panel instead of a live blur: a BackdropFilter re-blurs the
-        // map on every frame (map moves, animated runner dot) and costs GPU time.
-        child: Container(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
           padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + bottomInset),
           decoration: BoxDecoration(
-            color: AppColors.surface.withValues(alpha: 0.96),
+            color: AppColors.surface.withValues(alpha: 0.86),
             border: const Border(top: BorderSide(color: AppColors.border)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -749,6 +750,7 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen>
               ),
             ),
           ]),
+        ),
         ),
       ),
     )

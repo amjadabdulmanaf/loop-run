@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// "Night run" palette: near-black canvas, neon lime accent.
 class AppColors {
@@ -25,12 +24,15 @@ class AppColors {
 }
 
 class AppText {
-  // Resolved once; each call only copies the style.
-  static final TextStyle _display =
-      GoogleFonts.spaceGrotesk(height: 1.0, letterSpacing: -0.5);
-  static final TextStyle _label = GoogleFonts.inter(
-      fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4);
-  static final TextStyle _body = GoogleFonts.inter(fontWeight: FontWeight.w500);
+  // Fonts are bundled in assets/fonts and declared in pubspec.yaml.
+  static const String interFamily = 'Inter';
+  static const String displayFamily = 'SpaceGrotesk';
+
+  static const TextStyle _display =
+      TextStyle(fontFamily: displayFamily, height: 1.0, letterSpacing: -0.5);
+  static const TextStyle _label = TextStyle(
+      fontFamily: interFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4);
+  static const TextStyle _body = TextStyle(fontFamily: interFamily, fontWeight: FontWeight.w500);
 
   /// Big numbers & headings.
   static TextStyle display(double size,
@@ -62,12 +64,14 @@ ThemeData buildAppTheme() {
     ),
   );
   return base.copyWith(
-    textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
-        bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary),
+    textTheme: base.textTheme.apply(
+        fontFamily: AppText.interFamily,
+        bodyColor: AppColors.textPrimary,
+        displayColor: AppColors.textPrimary),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surfaceHigh,
-      contentTextStyle: GoogleFonts.inter(color: AppColors.textPrimary),
+      contentTextStyle: const TextStyle(fontFamily: AppText.interFamily, color: AppColors.textPrimary),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     sliderTheme: SliderThemeData(
