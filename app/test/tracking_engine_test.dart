@@ -12,7 +12,8 @@ GeoPoint at(double north, [double east = 0]) {
 }
 
 class Harness {
-  Harness({List<GeoPoint>? route, TrackingConfig config = const TrackingConfig()}) {
+  Harness(
+      {List<GeoPoint>? route, TrackingConfig config = const TrackingConfig()}) {
     engine = TrackingEngine(route: route, config: config, clock: () => now);
   }
   DateTime now = DateTime(2026, 1, 1, 7);
@@ -21,7 +22,8 @@ class Harness {
   /// Feed one fix per second at `p`, advancing the clock.
   void fix(GeoPoint p, {double accuracy = 5, double speed = -1}) {
     now = now.add(const Duration(seconds: 1));
-    engine.addFix(LocationFix(lat: p.lat, lon: p.lon, time: now, accuracy: accuracy, speed: speed));
+    engine.addFix(LocationFix(
+        lat: p.lat, lon: p.lon, time: now, accuracy: accuracy, speed: speed));
   }
 
   /// Run north in a straight line at `mps` for `seconds`, starting at `fromM`.
@@ -77,11 +79,13 @@ void main() {
       h.fix(at(209), speed: 3);
       h.fix(at(212), speed: 3);
       h.fix(at(215), speed: 3);
-      expect(h.engine.snapshot.distanceM, closeTo(9, 1)); // re-anchored, jump not counted
+      expect(h.engine.snapshot.distanceM,
+          closeTo(9, 1)); // re-anchored, jump not counted
     });
 
     test('standing still with jitter adds ~no distance', () {
-      final h = Harness(config: const TrackingConfig(autoPause: false))..engine.start();
+      final h = Harness(config: const TrackingConfig(autoPause: false))
+        ..engine.start();
       h.fix(at(0));
       const jitter = [1.5, -1.2, 2.0, -0.8, 1.1, -1.9, 0.6, -1.4, 1.8, -0.5];
       for (var i = 0; i < 60; i++) {
@@ -97,7 +101,8 @@ void main() {
       h.fix(at(0));
       h.runNorth(0, 4, 520); // 2080 m
       expect(splits.map((s) => s.index), [1, 2]);
-      expect(splits.first.duration.inSeconds, closeTo(251, 3)); // 1000 m / 4 m/s (+1 s first fix)
+      expect(splits.first.duration.inSeconds,
+          closeTo(251, 3)); // 1000 m / 4 m/s (+1 s first fix)
       expect(splits[1].duration.inSeconds, closeTo(250, 3));
     });
   });

@@ -20,7 +20,8 @@ void main() {
   });
 
   test('falls back to route points', () {
-    const xml = '<gpx><rte><rtept lat="1" lon="2"/><rtept lat="1.001" lon="2"/></rte></gpx>';
+    const xml =
+        '<gpx><rte><rtept lat="1" lon="2"/><rtept lat="1.001" lon="2"/></rte></gpx>';
     expect(parseGpx(xml).points.length, 2);
   });
 

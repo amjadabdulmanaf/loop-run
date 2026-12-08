@@ -13,9 +13,11 @@ void main() {
 
   test('url template', () {
     const t = TileXY(17, 93000, 61000);
-    final a = tileUrl('https://{s}.example.com/{z}/{x}/{y}{r}.png', t, subdomains: ['a', 'b'], retina: true);
+    final a = tileUrl('https://{s}.example.com/{z}/{x}/{y}{r}.png', t,
+        subdomains: ['a', 'b'], retina: true);
     expect(a, 'https://a.example.com/17/93000/61000@2x.png');
-    expect(tileUrl('https://x.com/{z}/{x}/{y}.png', t, subdomains: const []), 'https://x.com/17/93000/61000.png');
+    expect(tileUrl('https://x.com/{z}/{x}/{y}.png', t, subdomains: const []),
+        'https://x.com/17/93000/61000.png');
   });
 
   test('tiles around a 3 km loop stay small', () {

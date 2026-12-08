@@ -12,8 +12,16 @@ void main() {
       startedAt: t0,
       points: [
         GpxPoint(lat: 12.97, lon: 77.59, time: t0, ele: 900),
-        GpxPoint(lat: 12.971, lon: 77.59, time: t0.add(const Duration(seconds: 5)), ele: 901),
-        GpxPoint(lat: 12.972, lon: 77.59, time: t0.add(const Duration(seconds: 60)), segment: 1),
+        GpxPoint(
+            lat: 12.971,
+            lon: 77.59,
+            time: t0.add(const Duration(seconds: 5)),
+            ele: 901),
+        GpxPoint(
+            lat: 12.972,
+            lon: 77.59,
+            time: t0.add(const Duration(seconds: 60)),
+            segment: 1),
       ],
     );
 
@@ -43,13 +51,19 @@ void main() {
     test('pace & duration', () {
       expect(VoicePhrases.pace(342), '5 42 per kilometre');
       expect(VoicePhrases.pace(360), '6 per kilometre');
-      expect(VoicePhrases.duration(const Duration(minutes: 18, seconds: 5)), '18 minutes 5 seconds');
-      expect(VoicePhrases.duration(const Duration(hours: 1, minutes: 2, seconds: 9)), '1 hour 2 minutes');
+      expect(VoicePhrases.duration(const Duration(minutes: 18, seconds: 5)),
+          '18 minutes 5 seconds');
+      expect(
+          VoicePhrases.duration(
+              const Duration(hours: 1, minutes: 2, seconds: 9)),
+          '1 hour 2 minutes');
     });
 
     test('split', () {
-      final s = VoicePhrases.split(const Split(2, Duration(seconds: 341)), avgPaceSPerKm: 350);
-      expect(s, '2 kilometres. Split 5 41 per kilometre. Average 5 50 per kilometre.');
+      final s = VoicePhrases.split(const Split(2, Duration(seconds: 341)),
+          avgPaceSPerKm: 350);
+      expect(s,
+          '2 kilometres. Split 5 41 per kilometre. Average 5 50 per kilometre.');
     });
   });
 }
