@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/settings.dart';
+import '../../core/tile_cache.dart';
+import '../../core/tile_sources.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/animated_loop_logo.dart';
 import '../../core/widgets/confirm_delete.dart';
@@ -348,6 +350,30 @@ class _SettingsSheet extends StatelessWidget {
               },
             ),
             const Divider(height: 24),
+            ListenableBuilder(
+              listenable: TileSources.instance,
+              builder: (_, __) {
+                final tiles = TileSources.instance;
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.layers_outlined,
+                      color: tiles.usingFallback ? AppColors.coral : AppColors.textSecondary),
+                  title: Text('Map source', style: AppText.body(size: 16)),
+                  subtitle: Text(tiles.statusText,
+                      style: AppText.body(color: AppColors.textSecondary, size: 12)),
+                  trailing: tiles.usingFallback && hasCartoKey
+                      ? TextButton(
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            tiles.retry();
+                            TileCache.instance.probeSources();
+                          },
+                          child: Text('Retry', style: AppText.body(color: AppColors.lime, size: 14)),
+                        )
+                      : null,
+                );
+              },
+            ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.privacy_tip_outlined, color: AppColors.textSecondary),

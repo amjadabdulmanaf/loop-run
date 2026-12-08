@@ -51,4 +51,9 @@ void main() {
     expect(ts.current.id, 'osm-hot');
     expect(ts.allFailed, isFalse);
   });
+
+  test('Settings explains a build without a CARTO key', () {
+    expect(ts.usingFallback, isTrue);
+    expect(ts.statusText, contains('no CARTO_KEY'));
+  });
 }

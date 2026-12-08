@@ -43,6 +43,7 @@ class TileCache {
       } on DioException catch (e) {
         final status = e.response?.statusCode;
         debugPrint('[tiles] probe ${sources[i].id} failed: ${status ?? e.type.name} ${e.message ?? ''}');
+        if (status != null) TileSources.instance.noteProbeFailure(sources[i].id, 'HTTP $status');
         // Offline / no network: keep the preferred source, the cache covers it.
         if (status == null) return;
       } catch (e) {

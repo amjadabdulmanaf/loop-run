@@ -45,6 +45,19 @@ class TileSources extends ChangeNotifier {
   /// Last error seen for the current source (for the UI / logs).
   String? lastError;
 
+  /// Why the app is not on the preferred (first) source, for Settings.
+  String? fallbackReason;
+
+  /// True when the dark CARTO map is unavailable and OSM tiles are darkened on-device.
+  bool get usingFallback => current.darken;
+
+  /// Human-readable explanation for Settings.
+  String get statusText {
+    if (!hasCartoKey) return 'OpenStreetMap (fallback) · this build has no CARTO_KEY';
+    if (!usingFallback) return 'CARTO dark map';
+    return 'OpenStreetMap (fallback)${fallbackReason != null ? ' · CARTO: $fallbackReason' : ''}';
+  }
+
   TileSource get current => sources[_index];
 
   /// Bumped when the layer should be rebuilt from scratch (retry, probe result).
@@ -93,6 +106,7 @@ class TileSources extends ChangeNotifier {
     if (++_failures < 3) return;
     debugPrint('[tiles] ${current.id} keeps failing ($reason)');
     if (_index < sources.length - 1) {
+      if (!current.darken) fallbackReason = reason;
       _index++;
       _failures = 0;
       _hadSuccess = false;
@@ -111,12 +125,20 @@ class TileSources extends ChangeNotifier {
     _hadSuccess = false;
     allFailed = false;
     lastError = null;
+    fallbackReason = null;
     notifyListeners();
+  }
+
+  /// The startup probe found [sourceId] not working.
+  void noteProbeFailure(String sourceId, String reason) {
+    if (!sources.any((s) => s.id == sourceId && !s.darken)) return;
+    fallbackReason ??= reason;
   }
 
   /// Jump straight to a source (used by the startup probe).
   void select(int index, {required bool working}) {
     if (index != _index) generation++;
+    if (!sources[index].darken) fallbackReason = null;
     _index = index;
     _failures = 0;
     _hadSuccess = working;
