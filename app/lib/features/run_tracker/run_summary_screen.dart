@@ -100,12 +100,14 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
   Widget _content(ActivityDetail d) {
     final a = d.activity;
     final bottom = MediaQuery.of(context).padding.bottom;
+    final showStrava = d.points.length >= 2;
+    final hasBar = widget.celebrate || showStrava;
     final stack = Stack(children: [
       CustomScrollView(slivers: [
         SliverToBoxAdapter(child: _mapHeader(d)),
         SliverPadding(
-          // The Done button lives in its own bar below (never over the content).
-          padding: EdgeInsets.fromLTRB(20, 4, 20, widget.celebrate ? 24 : 24 + bottom),
+          // Strava + Done live in a fixed bar below (always visible, never over the content).
+          padding: EdgeInsets.fromLTRB(20, 4, 20, hasBar ? 24 : 24 + bottom),
           sliver: SliverList.list(children: [
             if (widget.celebrate)
               Row(children: [
@@ -128,11 +130,6 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
               ),
             const SizedBox(height: 20),
             _statsGrid(d),
-            const SizedBox(height: 16),
-            StravaUploadCard(detail: d)
-                .animate()
-                .fadeIn(delay: 700.ms, duration: 400.ms)
-                .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
             const SizedBox(height: 26),
             if (d.splits.isNotEmpty) ...[
               Text('SPLITS', style: AppText.label()),
@@ -172,7 +169,7 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
         ),
       ),
     ]);
-    if (!widget.celebrate) return stack;
+    if (!hasBar) return stack;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(child: stack),
       Container(
@@ -181,10 +178,19 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
           color: AppColors.bg,
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
-        child: GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
-            .animate()
-            .fadeIn(delay: 900.ms)
-            .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (showStrava)
+            StravaUploadCard(detail: d)
+                .animate()
+                .fadeIn(delay: 700.ms, duration: 400.ms)
+                .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
+          if (showStrava && widget.celebrate) const SizedBox(height: 10),
+          if (widget.celebrate)
+            GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
+                .animate()
+                .fadeIn(delay: 900.ms)
+                .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
+        ]),
       ),
     ]);
   }
