@@ -13,8 +13,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Licence of the bundled Inter / Space Grotesk fonts (shown on the licences page).
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(
-        ['Inter', 'Space Grotesk'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Inter', 'Space Grotesk'],
+        await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   await AppSettings.instance.load();
   unawaited(TileCache.instance

@@ -31,8 +31,12 @@ class AppText {
   static const TextStyle _display =
       TextStyle(fontFamily: displayFamily, height: 1.0, letterSpacing: -0.5);
   static const TextStyle _label = TextStyle(
-      fontFamily: interFamily, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4);
-  static const TextStyle _body = TextStyle(fontFamily: interFamily, fontWeight: FontWeight.w500);
+      fontFamily: interFamily,
+      fontSize: 11,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.4);
+  static const TextStyle _body =
+      TextStyle(fontFamily: interFamily, fontWeight: FontWeight.w500);
 
   /// Big numbers & headings.
   static TextStyle display(double size,
@@ -71,7 +75,8 @@ ThemeData buildAppTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surfaceHigh,
-      contentTextStyle: const TextStyle(fontFamily: AppText.interFamily, color: AppColors.textPrimary),
+      contentTextStyle: const TextStyle(
+          fontFamily: AppText.interFamily, color: AppColors.textPrimary),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
     sliderTheme: SliderThemeData(
