@@ -11,7 +11,8 @@ void main() {
 
   test('formatClock', () {
     expect(formatClock(const Duration(seconds: 307)), '5:07');
-    expect(formatClock(const Duration(hours: 1, minutes: 2, seconds: 44)), '1:02:44');
+    expect(formatClock(const Duration(hours: 1, minutes: 2, seconds: 44)),
+        '1:02:44');
   });
 
   test('formatDistance', () {
