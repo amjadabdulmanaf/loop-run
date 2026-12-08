@@ -74,7 +74,8 @@ class TileSources extends ChangeNotifier {
             attribution:
                 '© OpenStreetMap contributors · © CARTO · Routes: openrouteservice',
             allowPrefetch: true,
-            maxNativeZoom: 19, // +1 on retina screens = CARTO's deepest level (20)
+            maxNativeZoom:
+                19, // +1 on retina screens = CARTO's deepest level (20)
           ),
           const TileSource(
             id: 'carto-legacy',
@@ -83,7 +84,8 @@ class TileSources extends ChangeNotifier {
             attribution:
                 '© OpenStreetMap contributors · © CARTO · Routes: openrouteservice',
             allowPrefetch: true,
-            maxNativeZoom: 19, // +1 on retina screens = CARTO's deepest level (20)
+            maxNativeZoom:
+                19, // +1 on retina screens = CARTO's deepest level (20)
           ),
         ],
         const TileSource(

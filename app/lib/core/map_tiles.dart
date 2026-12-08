@@ -68,7 +68,6 @@ class _AppTileLayerState extends State<AppTileLayer> {
         httpStatus: http?.statusCode, zoom: tile.coordinates.z, reason: reason);
   }
 
-
   @override
   Widget build(BuildContext context) {
     final sources = TileSources.instance;
@@ -88,7 +87,8 @@ class _AppTileLayerState extends State<AppTileLayer> {
       tileProvider: _provider,
       maxNativeZoom: s.maxNativeZoom,
       evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
-      errorTileCallback: (tile, error, stackTrace) => _onTileError(s.id, tile, error),
+      errorTileCallback: (tile, error, stackTrace) =>
+          _onTileError(s.id, tile, error),
       tileBuilder: s.darken ? grayRoadsTileBuilder : null,
     );
   }
