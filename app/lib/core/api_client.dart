@@ -11,9 +11,9 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  ApiClient({String? baseUrl})
+  ApiClient()
       : _dio = Dio(BaseOptions(
-          baseUrl: baseUrl ?? apiBaseUrl,
+          baseUrl: apiBaseUrl,
           // Generous: a sleeping Render free instance needs up to ~60 s to wake.
           connectTimeout: const Duration(seconds: 30),
           receiveTimeout: const Duration(seconds: 90),
@@ -38,7 +38,6 @@ class ApiClient {
     required double lon,
     required int distanceM,
     required TravelMode mode,
-    int count = 3,
     int variant = 0,
   }) async {
     try {
@@ -47,7 +46,7 @@ class ApiClient {
         'lon': lon,
         'distance_m': distanceM,
         'mode': mode.name,
-        'count': count,
+        'count': 3,
         'variant': variant,
       });
       return LoopResponse.fromJson(res.data as Map<String, dynamic>);

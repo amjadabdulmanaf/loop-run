@@ -39,13 +39,8 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 @app.get("/health")
 async def health():
-    return {
-        "status": "ok",
-        "cache": await app.state.cache.ping(),
-        "ors_base_url": settings.ors_base_url,
-        "geocode_base_url": settings.geocode_base_url,
-        "ors_key_set": bool(settings.ors_api_key),
-    }
+    # Used by the app to wake the server; no configuration details are exposed.
+    return {"status": "ok", "cache": await app.state.cache.ping()}
 
 
 @app.get("/privacy", response_class=HTMLResponse, include_in_schema=False)

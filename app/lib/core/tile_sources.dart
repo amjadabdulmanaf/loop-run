@@ -104,13 +104,11 @@ class TileSources extends ChangeNotifier {
     // A server that already worked this session is only abandoned for auth errors.
     if (_hadSuccess && httpStatus != 401 && httpStatus != 403) return;
     if (++_failures < 3) return;
-    debugPrint('[tiles] ${current.id} keeps failing ($reason)');
     if (_index < sources.length - 1) {
       if (!current.darken) fallbackReason = reason;
       _index++;
       _failures = 0;
       _hadSuccess = false;
-      debugPrint('[tiles] falling back to ${current.id}');
     } else {
       allFailed = true;
     }

@@ -64,6 +64,16 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
   Timer? _splitTimer;
   LatLng? _lastCentered;
 
+  // Map geometry cached between frames (the screen rebuilds every second).
+  late final List<LatLng> _routeAll = [
+    for (final p in _session.engine.matcher?.points ?? const <GeoPoint>[]) LatLng(p.lat, p.lon)
+  ];
+  double _routeDoneM = -1;
+  List<LatLng> _routeDone = const [];
+  final List<List<LatLng>> _trail = []; // one list per segment (split at manual pauses)
+  int _trailCount = 0; // track points already copied into _trail
+  int? _trailSegment;
+
   @override
   void initState() {
     super.initState();
@@ -170,27 +180,40 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
   List<Polyline> _routeLines(RunSnapshot? s) {
     final m = _session.engine.matcher;
     if (m == null) return const [];
-    LatLng ll(GeoPoint p) => LatLng(p.lat, p.lon);
     final done = s?.routeDoneM ?? 0;
+    if (done != _routeDoneM) {
+      _routeDoneM = done;
+      _routeDone = done > 1 ? [for (final p in m.slice(0, done)) LatLng(p.lat, p.lon)] : const [];
+    }
     final c = widget.routeColor;
     return [
-      Polyline(points: m.points.map(ll).toList(), strokeWidth: 5, color: c.withValues(alpha: 0.28)),
-      if (done > 1) ...[
-        Polyline(points: m.slice(0, done).map(ll).toList(), strokeWidth: 16, color: c.withValues(alpha: 0.18)),
-        Polyline(points: m.slice(0, done).map(ll).toList(), strokeWidth: 5, color: c),
+      Polyline(points: _routeAll, strokeWidth: 5, color: c.withValues(alpha: 0.28)),
+      if (_routeDone.isNotEmpty) ...[
+        Polyline(points: _routeDone, strokeWidth: 16, color: c.withValues(alpha: 0.18)),
+        Polyline(points: _routeDone, strokeWidth: 5, color: c),
       ],
     ];
   }
 
-  List<Polyline> _trailLines() => [
-        for (final seg in _session.engine.trailSegments)
-          if (seg.length >= 2)
-            Polyline(
-              points: seg.map((p) => LatLng(p.lat, p.lon)).toList(),
-              strokeWidth: 3,
-              color: Colors.white.withValues(alpha: 0.9),
-            ),
-      ];
+  /// Copies only the new track points since the last frame.
+  List<Polyline> _trailLines() {
+    final pts = _session.engine.points;
+    for (var i = _trailCount; i < pts.length; i++) {
+      final tp = pts[i];
+      if (tp.segment != _trailSegment || _trail.isEmpty) {
+        _trail.add(<LatLng>[]);
+        _trailSegment = tp.segment;
+      }
+      _trail.last.add(LatLng(tp.fix.lat, tp.fix.lon));
+    }
+    final grew = pts.length != _trailCount;
+    _trailCount = pts.length;
+    if (grew && _trail.isNotEmpty) _trail.last = List.of(_trail.last); // new identity so the layer redraws it
+    return [
+      for (final seg in _trail)
+        if (seg.length >= 2) Polyline(points: seg, strokeWidth: 3, color: Colors.white.withValues(alpha: 0.9)),
+    ];
+  }
 
   // ------------------------------------------------------------- UI
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:math' as math;
 
 import 'geo.dart';
@@ -160,19 +161,8 @@ class TrackingEngine {
   RunStatus get status => _status;
   DateTime? get endedAt => _endedAt;
 
-  /// Recorded track split at manual pauses.
-  List<List<GeoPoint>> get trailSegments {
-    final out = <List<GeoPoint>>[];
-    int? seg;
-    for (final p in _points) {
-      if (p.segment != seg) {
-        out.add(<GeoPoint>[]);
-        seg = p.segment;
-      }
-      out.last.add(p.fix.point);
-    }
-    return out;
-  }
+  /// Recorded track (read-only). [TrackPoint.segment] changes at manual pauses.
+  late final List<TrackPoint> points = UnmodifiableListView(_points);
 
   Duration get movingTime {
     final since = _movingSince;

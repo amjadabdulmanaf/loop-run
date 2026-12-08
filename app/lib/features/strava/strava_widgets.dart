@@ -72,15 +72,9 @@ class StravaUploadCard extends StatefulWidget {
 class _StravaUploadCardState extends State<StravaUploadCard> {
   late bool _sent = widget.detail.activity.sentToStrava;
 
-  String _fileName() {
-    final t = widget.detail.activity.startedAt;
-    String two(int v) => v.toString().padLeft(2, '0');
-    return 'LoopRun_${t.year}-${two(t.month)}-${two(t.day)}_${two(t.hour)}${two(t.minute)}.gpx';
-  }
-
   Future<void> _upload() async {
     final d = widget.detail;
-    final name = _fileName();
+    final name = activityFileName(d.activity);
     final gpx = activityGpx(d);
     final savedPath = await Downloads.saveText(name, gpx);
     if (!mounted) return;

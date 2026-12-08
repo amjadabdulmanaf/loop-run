@@ -38,7 +38,7 @@ Interactive API docs: http://localhost:8080/docs
 
 | Method | Path | Body / query | Returns |
 |---|---|---|---|
-| GET | `/health` | | status, cache, ORS config |
+| GET | `/health` | | status, cache |
 | POST | `/routes/loop` | `lat, lon, distance_m, mode (run/walk), count=3, variant=0` | loop options: distance, ascent, est. time, overlap, `points [[lat,lon]]` |
 | GET | `/geocode` | `q`, optional `lat`,`lon` to bias results | `[{label, lat, lon}]` |
 

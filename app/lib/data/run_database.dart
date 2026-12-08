@@ -121,9 +121,12 @@ class RunDatabase {
   RunDatabase._();
   static final RunDatabase instance = RunDatabase._();
 
-  Database? _db;
+  Future<Database>? _db;
 
-  Future<Database> get _database async => _db ??= await openDatabase(
+  /// Opened once; concurrent first calls share the same future.
+  Future<Database> get _database => _db ??= _open();
+
+  Future<Database> _open() async => openDatabase(
         p.join(await getDatabasesPath(), 'looprun.db'),
         version: 4,
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
@@ -149,6 +152,7 @@ class RunDatabase {
               route_json TEXT,
               strava_sent_at INTEGER
             )''');
+          // acc/speed columns are legacy (no longer written); kept so old databases stay valid.
           await db.execute('''
             CREATE TABLE track_points(
               id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -244,13 +248,7 @@ class RunDatabase {
   }
 
   Future<void> insertPoint(int activityId,
-      {required DateTime t,
-      required double lat,
-      required double lon,
-      double? alt,
-      double? acc,
-      double? speed,
-      required int segment}) async {
+      {required DateTime t, required double lat, required double lon, double? alt, required int segment}) async {
     final db = await _database;
     await db.insert('track_points', {
       'activity_id': activityId,
@@ -258,8 +256,6 @@ class RunDatabase {
       'lat': lat,
       'lon': lon,
       'alt': alt,
-      'acc': acc,
-      'speed': speed,
       'segment': segment,
     });
   }

@@ -31,3 +31,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Bundled (Latin-subset) Inter + Space Grotesk: no font download at runtime.
+    - assets/google_fonts/

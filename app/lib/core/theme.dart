@@ -25,18 +25,22 @@ class AppColors {
 }
 
 class AppText {
+  // Resolved once; each call only copies the style.
+  static final TextStyle _display = GoogleFonts.spaceGrotesk(height: 1.0, letterSpacing: -0.5);
+  static final TextStyle _label =
+      GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4);
+  static final TextStyle _body = GoogleFonts.inter(fontWeight: FontWeight.w500);
+
   /// Big numbers & headings.
   static TextStyle display(double size,
           {Color color = AppColors.textPrimary, FontWeight weight = FontWeight.w700}) =>
-      GoogleFonts.spaceGrotesk(
-          fontSize: size, fontWeight: weight, color: color, height: 1.0, letterSpacing: -0.5);
+      _display.copyWith(fontSize: size, fontWeight: weight, color: color);
 
   /// Small caps-style labels ("LOOP 1", "EST. TIME").
-  static TextStyle label({Color color = AppColors.textSecondary}) => GoogleFonts.inter(
-      fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4, color: color);
+  static TextStyle label({Color color = AppColors.textSecondary}) => _label.copyWith(color: color);
 
   static TextStyle body({Color color = AppColors.textPrimary, double size = 14}) =>
-      GoogleFonts.inter(fontSize: size, color: color, fontWeight: FontWeight.w500);
+      _body.copyWith(fontSize: size, color: color);
 }
 
 ThemeData buildAppTheme() {

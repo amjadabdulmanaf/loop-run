@@ -1,20 +1,16 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 import 'config.dart';
 import 'tile_sources.dart';
 
-/// Fallback look for light OpenStreetMap tiles, drawn in two layers:
-///
-/// 1. [_grayRoads] turns the map dark gray: every road type (white side streets,
-///    orange/yellow main roads) becomes a lighter gray line on darker land.
-///    A negative blue weight lifts the warm-coloured main roads above the land.
-///    (A plain inversion would turn white roads darker than the land.)
-/// 2. [_lightLabels] repaints only the dark pixels (street names, place names,
-///    icons) in light gray, with transparency everywhere else. Without it the
-///    black OSM labels would stay black on the dark map.
+/// Turns a light map (OpenStreetMap) into a dark-gray one where every road type
+/// (white side streets, orange/yellow main roads) comes out as a lighter gray line
+/// on darker land, buildings as dark blocks and water near-black.
+/// A negative blue weight lifts the warm-coloured main roads above the land.
+/// (A plain inversion would turn white roads black.)
+/// Labels stay dark: this is only the fallback when the CARTO dark map is
+/// unavailable (CARTO's own labels are light). One filter per tile keeps it fast.
 const _a = 1.3; // contrast
 const _b = -263.6; // brightness offset (0..255 scale)
 const _wr = 0.55 * _a, _wg = 0.8 * _a, _wb = -0.35 * _a;
@@ -25,24 +21,8 @@ const ColorFilter _grayRoads = ColorFilter.matrix(<double>[
   0, 0, 0, 1, 0,
 ]);
 
-// Label layer: opacity = k * (threshold - luminance), colour = light gray (#ACB2BA,
-// close to the CARTO dark labels). Pixels lighter than the threshold vanish.
-const _labelThreshold = 165.0; // 0..255 luminance; text, icons, outlines are darker
-const _labelGain = 3.0; // how fast labels become opaque below the threshold
-const ColorFilter _lightLabels = ColorFilter.matrix(<double>[
-  0, 0, 0, 0, 172, //
-  0, 0, 0, 0, 178, //
-  0, 0, 0, 0, 186, //
-  -_labelGain * 0.299, -_labelGain * 0.587, -_labelGain * 0.114, 0, _labelGain * _labelThreshold,
-]);
-
-Widget darkFallbackTileBuilder(BuildContext context, Widget tileWidget, TileImage tile) => Stack(
-      fit: StackFit.expand,
-      children: [
-        ColorFiltered(colorFilter: _grayRoads, child: tileWidget),
-        ColorFiltered(colorFilter: _lightLabels, child: tileWidget),
-      ],
-    );
+Widget grayRoadsTileBuilder(BuildContext context, Widget tileWidget, TileImage tile) =>
+    ColorFiltered(colorFilter: _grayRoads, child: tileWidget);
 
 /// The one tile layer used by every map in the app.
 ///
@@ -61,7 +41,6 @@ class AppTileLayer extends StatefulWidget {
 class _AppTileLayerState extends State<AppTileLayer> {
   NetworkTileProvider? _provider;
   String? _providerKey;
-  int _logged = 0;
 
   @override
   void initState() {
@@ -84,7 +63,6 @@ class _AppTileLayerState extends State<AppTileLayer> {
     final reason = http != null
         ? 'HTTP ${http.statusCode} from ${http.uri.host}'
         : 'network error (${error.runtimeType})';
-    if (_logged++ < 5) debugPrint('[tiles] $sourceId tile failed: $error');
     TileSources.instance.reportFailure(sourceId, httpStatus: http?.statusCode, reason: reason);
   }
 
@@ -108,7 +86,7 @@ class _AppTileLayerState extends State<AppTileLayer> {
       maxNativeZoom: s.maxNativeZoom,
       evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
       errorTileCallback: (tile, error, stackTrace) => _onTileError(s.id, error),
-      tileBuilder: s.darken ? darkFallbackTileBuilder : null,
+      tileBuilder: s.darken ? grayRoadsTileBuilder : null,
     );
   }
 }

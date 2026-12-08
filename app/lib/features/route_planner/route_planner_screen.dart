@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui' show ImageFilter;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -445,10 +444,17 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     if (_options.isEmpty || _cum.length < 2 || !_reveal.isCompleted) return null;
     final pts = _options[_selected].points;
     final target = _runner.value * _cum.last;
-    var i = 1;
-    while (i < _cum.length - 1 && _cum[i] < target) {
-      i++;
+    // First index with _cum[i] >= target (binary search: this runs every frame).
+    var lo = 1, hi = _cum.length - 1;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (_cum[mid] < target) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
     }
+    final i = lo;
     final segLen = _cum[i] - _cum[i - 1];
     final f = segLen <= 0 ? 0.0 : (target - _cum[i - 1]) / segLen;
     final a = pts[i - 1], b = pts[i];
@@ -637,12 +643,12 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
+        // Near-opaque panel instead of a live blur: a BackdropFilter re-blurs the
+        // map on every frame (map moves, animated runner dot) and costs GPU time.
+        child: Container(
             padding: EdgeInsets.fromLTRB(20, 10, 20, 12 + bottomInset),
             decoration: BoxDecoration(
-              color: AppColors.surface.withValues(alpha: 0.86),
+              color: AppColors.surface.withValues(alpha: 0.96),
               border: const Border(top: BorderSide(color: AppColors.border)),
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -685,7 +691,6 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
               ),
             ]),
           ),
-        ),
       ),
     ).animate().slideY(begin: 1, end: 0, duration: 650.ms, curve: Curves.easeOutCubic);
   }

@@ -58,10 +58,8 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
     setState(() => _sharing = true);
     try {
       final a = d.activity;
-      final t = a.startedAt;
-      String two(int v) => v.toString().padLeft(2, '0');
       await Downloads.share(
-        'LoopRun_${t.year}-${two(t.month)}-${two(t.day)}_${two(t.hour)}${two(t.minute)}.gpx',
+        activityFileName(a),
         activityGpx(d),
         subject: 'LoopRun · ${activityTitle(a)} · ${formatDateTime(a.startedAt)}',
       );

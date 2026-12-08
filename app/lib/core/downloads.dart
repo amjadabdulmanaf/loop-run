@@ -20,9 +20,8 @@ class Downloads {
         'name': name,
         'bytes': Uint8List.fromList(utf8.encode(text)),
       });
-    } catch (e) {
-      debugPrint('[downloads] save failed: $e');
-      return null;
+    } catch (_) {
+      return null; // caller falls back to the share sheet
     }
   }
 

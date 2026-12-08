@@ -188,8 +188,6 @@ class RunSession extends ChangeNotifier {
         lat: tp.fix.lat,
         lon: tp.fix.lon,
         alt: tp.fix.altitude,
-        acc: tp.fix.accuracy,
-        speed: tp.fix.speed,
         segment: tp.segment);
   }
 
