@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -178,18 +179,28 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
           color: AppColors.bg,
           border: Border(top: BorderSide(color: AppColors.border)),
         ),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // One compact row: Strava takes the width, Done is a round ✓ button.
+        child: Row(children: [
           if (showStrava)
-            StravaUploadCard(detail: d)
-                .animate()
-                .fadeIn(delay: 700.ms, duration: 400.ms)
-                .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
-          if (showStrava && widget.celebrate) const SizedBox(height: 10),
-          if (widget.celebrate)
-            GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
+            Expanded(
+              child: StravaUploadCard(detail: d, compact: widget.celebrate)
+                  .animate()
+                  .fadeIn(delay: 700.ms, duration: 400.ms)
+                  .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
+            ),
+          if (showStrava && widget.celebrate) const SizedBox(width: 12),
+          if (widget.celebrate && showStrava)
+            _DoneCircleButton(onPressed: _done)
                 .animate()
                 .fadeIn(delay: 900.ms)
-                .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
+                .scaleXY(begin: 0.6, end: 1, curve: Curves.easeOutBack),
+          if (widget.celebrate && !showStrava)
+            Expanded(
+              child: GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
+                  .animate()
+                  .fadeIn(delay: 900.ms)
+                  .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
+            ),
         ]),
       ),
     ]);
@@ -417,6 +428,41 @@ class _StatTile extends StatelessWidget {
             ),
         ]),
       ]),
+    );
+  }
+}
+
+
+/// Round lime "Done" button used next to the Strava button.
+class _DoneCircleButton extends StatelessWidget {
+  const _DoneCircleButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Done',
+      child: Semantics(
+        button: true,
+        label: 'Done',
+        child: GestureDetector(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onPressed();
+          },
+          child: Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              gradient: AppColors.accentGradient,
+              shape: BoxShape.circle,
+              boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
+            ),
+            child: const Icon(Icons.check_rounded, color: Colors.black, size: 26),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -43,7 +43,10 @@ class StravaButton extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 20),
           const SizedBox(width: 10),
-          Text(label, style: AppText.display(16, color: Colors.white, weight: FontWeight.w600)),
+          Flexible(
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: AppText.display(16, color: Colors.white, weight: FontWeight.w600)),
+          ),
         ]),
       ),
     );
@@ -55,9 +58,12 @@ class StravaButton extends StatelessWidget {
 /// Saves the run as GPX in Download/LoopRun, then guides the user through
 /// Strava's upload page. "I've uploaded it" marks the activity as sent.
 class StravaUploadCard extends StatefulWidget {
-  const StravaUploadCard({super.key, required this.detail});
+  const StravaUploadCard({super.key, required this.detail, this.compact = false});
 
   final ActivityDetail detail;
+
+  /// Narrow layout for sitting next to another button (shorter labels).
+  final bool compact;
 
   @override
   State<StravaUploadCard> createState() => _StravaUploadCardState();
@@ -118,12 +124,15 @@ class _StravaUploadCardState extends State<StravaUploadCard> {
                     .animate()
                     .scaleXY(begin: 0.4, end: 1, duration: 450.ms, curve: Curves.easeOutBack),
                 const SizedBox(width: 10),
-                Expanded(child: Text('Sent to Strava', style: AppText.display(17))),
+                Expanded(
+                  child: Text(widget.compact ? 'On Strava' : 'Sent to Strava',
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.display(17)),
+                ),
                 TextButton.icon(
                   // Opens the Strava app if installed.
                   onPressed: () => _open(context, _stravaDashboard, LaunchMode.externalApplication),
                   icon: const Icon(Icons.open_in_new_rounded, size: 18, color: stravaOrange),
-                  label: Text('Open Strava', style: AppText.body(color: stravaOrange, size: 14)),
+                  label: Text(widget.compact ? 'Open' : 'Open Strava', style: AppText.body(color: stravaOrange, size: 14)),
                 ),
               ]),
             )
