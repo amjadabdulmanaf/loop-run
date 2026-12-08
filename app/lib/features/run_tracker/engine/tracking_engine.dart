@@ -252,7 +252,8 @@ class TrackingEngine {
     final speed = f.speed > 0 ? f.speed : computedSpeed;
 
     _updateAutoPause(f, speed, d);
-    if (_status == RunStatus.autoPaused || d < config.minMoveM) {
+    // Small tolerance: a move of exactly minMoveM counts (haversine rounding).
+    if (_status == RunStatus.autoPaused || d < config.minMoveM - 0.01) {
       _emit();
       return;
     }
