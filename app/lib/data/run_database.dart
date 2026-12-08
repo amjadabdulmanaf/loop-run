@@ -132,7 +132,9 @@ class RunDatabase {
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onUpgrade: (db, oldVersion, _) async {
           if (oldVersion < 2) await _createSavedRoutes(db);
-          if (oldVersion < 4) await db.execute('ALTER TABLE activities ADD COLUMN strava_sent_at INTEGER');
+          if (oldVersion < 4) {
+            await db.execute('ALTER TABLE activities ADD COLUMN strava_sent_at INTEGER');
+          }
         },
         onCreate: (db, _) async {
           await _createSavedRoutes(db);

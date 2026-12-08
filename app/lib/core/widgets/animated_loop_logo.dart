@@ -86,7 +86,9 @@ class _LoopPainter extends CustomPainter {
       final seg = len * 0.38;
       final end = start + seg;
       canvas.drawPath(metric.extractPath(start, math.min(end, len)), line(color));
-      if (end > len) canvas.drawPath(metric.extractPath(0, end - len), line(color));
+      if (end > len) {
+        canvas.drawPath(metric.extractPath(0, end - len), line(color));
+      }
       head = end % len;
     } else {
       final t = Curves.easeInOutCubic.transform(anim.value);

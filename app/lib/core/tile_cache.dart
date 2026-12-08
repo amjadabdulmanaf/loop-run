@@ -58,7 +58,9 @@ class TileCache {
     final zs = retina ? [for (final z in zooms) z + 1] : zooms;
     final tiles = tilesAroundPath([for (final r in route) GeoPoint(r.latitude, r.longitude)],
         zooms: zs, paddingM: paddingM);
-    if (tiles.length > 2000) return; // very long route: don't hammer the tile server
+    if (tiles.length > 2000) {
+      return; // very long route: don't hammer the tile server
+    }
 
     var next = 0;
     Future<void> worker() async {

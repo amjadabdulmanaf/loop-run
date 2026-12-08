@@ -31,7 +31,9 @@ class LocationService {
   static Future<LatLng?> lastKnown() async {
     try {
       final perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return null;
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+        return null;
+      }
       final p = await Geolocator.getLastKnownPosition();
       return p == null ? null : LatLng(p.latitude, p.longitude);
     } catch (_) {

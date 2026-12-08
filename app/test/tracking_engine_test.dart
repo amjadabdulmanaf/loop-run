@@ -133,7 +133,7 @@ void main() {
       h.runNorth(500, 3, 20);
       final s = h.engine.snapshot;
       expect(s.distanceM, closeTo(120, 3));
-      expect(h.engine.trailSegments.length, 2);
+      expect(h.engine.points.map((p) => p.segment).toSet().length, 2);
       expect(s.movingTime.inSeconds, closeTo(42, 2));
     });
   });

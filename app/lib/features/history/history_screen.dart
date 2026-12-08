@@ -327,7 +327,7 @@ class _SettingsSheet extends StatelessWidget {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.lime,
+              activeThumbColor: AppColors.lime,
               title: Text('Voice coach', style: AppText.body(size: 16)),
               subtitle: Text('Spoken km splits, halfway, off-route and finish',
                   style: AppText.body(color: AppColors.textSecondary, size: 12)),
@@ -339,7 +339,7 @@ class _SettingsSheet extends StatelessWidget {
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              activeColor: AppColors.lime,
+              activeThumbColor: AppColors.lime,
               title: Text('Auto-pause', style: AppText.body(size: 16)),
               subtitle: Text('Pause the clock when you stop (traffic lights, water breaks)',
                   style: AppText.body(color: AppColors.textSecondary, size: 12)),

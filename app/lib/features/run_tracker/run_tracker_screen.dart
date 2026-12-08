@@ -208,7 +208,9 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
     }
     final grew = pts.length != _trailCount;
     _trailCount = pts.length;
-    if (grew && _trail.isNotEmpty) _trail.last = List.of(_trail.last); // new identity so the layer redraws it
+    if (grew && _trail.isNotEmpty) {
+      _trail.last = List.of(_trail.last); // new identity so the layer redraws it
+    }
     return [
       for (final seg in _trail)
         if (seg.length >= 2) Polyline(points: seg, strokeWidth: 3, color: Colors.white.withValues(alpha: 0.9)),
@@ -244,7 +246,9 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
               interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onMapReady: () => _mapReady = true,
               onPositionChanged: (_, hasGesture) {
-                if (hasGesture && _follow) setState(() => _follow = false);
+                if (hasGesture && _follow) {
+                  setState(() => _follow = false);
+                }
               },
             ),
             children: [

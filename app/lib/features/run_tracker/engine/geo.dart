@@ -35,7 +35,9 @@ class RouteMatch {
 /// accurate to well under 1 m for running-sized routes).
 class RouteMatcher {
   RouteMatcher(List<GeoPoint> route) : points = List.unmodifiable(route) {
-    if (route.length < 2) throw ArgumentError('A route needs at least 2 points');
+    if (route.length < 2) {
+      throw ArgumentError('A route needs at least 2 points');
+    }
     _lat0 = route.first.lat;
     _lon0 = route.first.lon;
     _ky = earthRadiusM * _deg;

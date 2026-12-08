@@ -53,7 +53,9 @@ class TileSources extends ChangeNotifier {
 
   /// Human-readable explanation for Settings.
   String get statusText {
-    if (!hasCartoKey) return 'OpenStreetMap (fallback) · this build has no CARTO_KEY';
+    if (!hasCartoKey) {
+      return 'OpenStreetMap (fallback) · this build has no CARTO_KEY';
+    }
     if (!usingFallback) return 'CARTO dark map';
     return 'OpenStreetMap (fallback)${fallbackReason != null ? ' · CARTO: $fallbackReason' : ''}';
   }

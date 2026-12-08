@@ -345,7 +345,9 @@ class TrackingEngine {
   double? _currentPace() {
     if (_status != RunStatus.running || _points.length < 2) return null;
     final last = _points.last;
-    if (_clock().difference(last.fix.time) > const Duration(seconds: 15)) return null;
+    if (_clock().difference(last.fix.time) > const Duration(seconds: 15)) {
+      return null;
+    }
     final cutoff = last.fix.time.subtract(config.paceWindow);
     TrackPoint? first;
     for (var i = _points.length - 1; i >= 0; i--) {

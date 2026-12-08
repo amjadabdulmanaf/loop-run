@@ -112,7 +112,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
 
   Future<void> _refreshSaved() async {
     final list = await RunDatabase.instance.listSavedRoutes();
-    if (mounted) setState(() => _savedIds = {for (final r in list) r.key: r.id});
+    if (mounted) {
+      setState(() => _savedIds = {for (final r in list) r.key: r.id});
+    }
   }
 
   String? get _selectedKey =>
@@ -214,9 +216,13 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
   }
 
   Future<void> _wakeServer() async {
-    if (_server != ServerState.waking) setState(() => _server = ServerState.waking);
+    if (_server != ServerState.waking) {
+      setState(() => _server = ServerState.waking);
+    }
     final ok = await _api.warmUp();
-    if (mounted) setState(() => _server = ok ? ServerState.ready : ServerState.offline);
+    if (mounted) {
+      setState(() => _server = ok ? ServerState.ready : ServerState.offline);
+    }
   }
 
   /// Location strategy for a fast-feeling start:
@@ -441,7 +447,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
   }
 
   LatLng? _runnerPoint() {
-    if (_options.isEmpty || _cum.length < 2 || !_reveal.isCompleted) return null;
+    if (_options.isEmpty || _cum.length < 2 || !_reveal.isCompleted) {
+      return null;
+    }
     final pts = _options[_selected].points;
     final target = _runner.value * _cum.last;
     // First index with _cum[i] >= target (binary search: this runs every frame).
@@ -490,7 +498,9 @@ class _RoutePlannerScreenState extends State<RoutePlannerScreen> with TickerProv
               // into the visible strip once the sheet has its size.
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 final s = _start;
-                if (s != null && _options.isEmpty) _focusOn(s, animate: false);
+                if (s != null && _options.isEmpty) {
+                  _focusOn(s, animate: false);
+                }
               });
             },
           ),

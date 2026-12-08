@@ -20,7 +20,9 @@ class VoicePhrases {
   }
 
   static String pace(double? secondsPerKm) {
-    if (secondsPerKm == null || !secondsPerKm.isFinite || secondsPerKm <= 0) return '';
+    if (secondsPerKm == null || !secondsPerKm.isFinite || secondsPerKm <= 0) {
+      return '';
+    }
     final total = secondsPerKm.round();
     final m = total ~/ 60, s = total % 60;
     final sec = s == 0 ? '' : ' $s';

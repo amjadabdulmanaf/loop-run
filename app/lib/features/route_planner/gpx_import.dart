@@ -44,7 +44,9 @@ GpxRoute parseGpx(String xml) {
       final attrs = m.group(1) ?? '';
       final lat = double.tryParse(_latRe.firstMatch(attrs)?.group(1) ?? '');
       final lon = double.tryParse(_lonRe.firstMatch(attrs)?.group(1) ?? '');
-      if (lat == null || lon == null || lat.abs() > 90 || lon.abs() > 180) continue;
+      if (lat == null || lon == null || lat.abs() > 90 || lon.abs() > 180) {
+        continue;
+      }
       pts.add(GeoPoint(lat, lon));
       eles.add(double.tryParse(_eleRe.firstMatch(m.group(2) ?? '')?.group(1) ?? ''));
     }
