@@ -15,7 +15,8 @@ class VoiceCoach {
       await _tts.setSpeechRate(0.5);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
-      await _tts.setQueueMode(1); // Android: queue phrases instead of cutting each other off
+      await _tts.setQueueMode(
+          1); // Android: queue phrases instead of cutting each other off
       _ready = true;
     } catch (_) {
       _ready = false;

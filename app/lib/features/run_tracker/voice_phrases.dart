@@ -10,7 +10,9 @@ class VoicePhrases {
   }
 
   static String duration(Duration d) {
-    final h = d.inHours, m = d.inMinutes.remainder(60), s = d.inSeconds.remainder(60);
+    final h = d.inHours,
+        m = d.inMinutes.remainder(60),
+        s = d.inSeconds.remainder(60);
     final parts = <String>[
       if (h > 0) '$h ${h == 1 ? 'hour' : 'hours'}',
       if (m > 0) '$m ${m == 1 ? 'minute' : 'minutes'}',
@@ -39,7 +41,11 @@ class VoicePhrases {
     return '$kmTxt. Split ${pace(s.duration.inSeconds.toDouble())}.${avg.isEmpty ? '' : ' Average $avg.'}';
   }
 
-  static String finish({required double meters, required Duration moving, double? avgPaceSPerKm, required bool run}) {
+  static String finish(
+      {required double meters,
+      required Duration moving,
+      double? avgPaceSPerKm,
+      required bool run}) {
     final avg = pace(avgPaceSPerKm);
     return '${run ? 'Run' : 'Walk'} complete. ${km(meters)} in ${duration(moving)}.'
         '${avg.isEmpty ? '' : ' Average pace $avg.'}';

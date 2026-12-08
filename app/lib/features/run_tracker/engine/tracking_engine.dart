@@ -114,8 +114,9 @@ class RunSnapshot {
   final double routeDoneM;
   final double? routeLengthM;
 
-  double get progress =>
-      routeLengthM == null || routeLengthM! <= 0 ? 0 : (routeDoneM / routeLengthM!).clamp(0.0, 1.0);
+  double get progress => routeLengthM == null || routeLengthM! <= 0
+      ? 0
+      : (routeDoneM / routeLengthM!).clamp(0.0, 1.0);
 }
 
 /// Turns raw GPS fixes into run statistics.
@@ -123,8 +124,12 @@ class RunSnapshot {
 /// Pipeline per fix: accuracy filter -> jump filter -> auto-pause ->
 /// jitter filter -> accept (distance, splits, route progress / off-route).
 class TrackingEngine {
-  TrackingEngine({List<GeoPoint>? route, this.config = const TrackingConfig(), DateTime Function()? clock})
-      : matcher = (route != null && route.length >= 2) ? RouteMatcher(route) : null,
+  TrackingEngine(
+      {List<GeoPoint>? route,
+      this.config = const TrackingConfig(),
+      DateTime Function()? clock})
+      : matcher =
+            (route != null && route.length >= 2) ? RouteMatcher(route) : null,
         _clock = clock ?? DateTime.now;
 
   final RouteMatcher? matcher;
@@ -274,7 +279,8 @@ class TrackingEngine {
         _slowSince = null;
       }
     } else if (_status == RunStatus.autoPaused) {
-      if (speed >= config.autoResumeSpeedMps || movedFromAnchor >= config.autoResumeDistanceM) {
+      if (speed >= config.autoResumeSpeedMps ||
+          movedFromAnchor >= config.autoResumeDistanceM) {
         _slowSince = null;
         _status = RunStatus.running;
         _movingSince = _clock();
@@ -309,7 +315,9 @@ class TrackingEngine {
     final global = m.match(f.point)!;
     final windowed = m.match(f.point,
         fromAlong: math.max(0.0, _routeDone - 150), toAlong: _routeDone + 300);
-    if (windowed != null && windowed.distanceM <= config.offRouteM && windowed.alongM > _routeDone) {
+    if (windowed != null &&
+        windowed.distanceM <= config.offRouteM &&
+        windowed.alongM > _routeDone) {
       _routeDone = windowed.alongM;
     }
 
@@ -369,9 +377,13 @@ class TrackingEngine {
       status: _status,
       distanceM: _distance,
       movingTime: moving,
-      elapsed: start == null ? Duration.zero : (_endedAt ?? _clock()).difference(start),
+      elapsed: start == null
+          ? Duration.zero
+          : (_endedAt ?? _clock()).difference(start),
       currentPaceSPerKm: _currentPace(),
-      avgPaceSPerKm: _distance >= 50 ? (moving.inMilliseconds / 1000.0) / (_distance / 1000) : null,
+      avgPaceSPerKm: _distance >= 50
+          ? (moving.inMilliseconds / 1000.0) / (_distance / 1000)
+          : null,
       splits: List.unmodifiable(_splits),
       position: _last?.point,
       accuracyM: _last?.accuracy,

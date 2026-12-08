@@ -12,7 +12,8 @@ Future<void> showCountdown(BuildContext context) {
     transitionDuration: const Duration(milliseconds: 250),
     reverseTransitionDuration: const Duration(milliseconds: 300),
     pageBuilder: (_, __, ___) => const _Countdown(),
-    transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+    transitionsBuilder: (_, a, __, child) =>
+        FadeTransition(opacity: a, child: child),
   ));
 }
 
@@ -62,15 +63,16 @@ class _CountdownState extends State<_Countdown> {
           transitionBuilder: (child, a) => FadeTransition(
             opacity: a,
             child: ScaleTransition(
-              scale: Tween<double>(begin: 0.3, end: 1)
-                  .animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
+              scale: Tween<double>(begin: 0.3, end: 1).animate(
+                  CurvedAnimation(parent: a, curve: Curves.easeOutBack)),
               child: child,
             ),
           ),
           child: Text(
             _steps[_i],
             key: ValueKey(_i),
-            style: AppText.display(isGo ? 110 : 160, color: isGo ? AppColors.lime : Colors.white),
+            style: AppText.display(isGo ? 110 : 160,
+                color: isGo ? AppColors.lime : Colors.white),
           ),
         ),
       ),

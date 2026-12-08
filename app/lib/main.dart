@@ -15,10 +15,12 @@ Future<void> main() async {
   // Fonts ship with the app (assets/google_fonts): never download them.
   GoogleFonts.config.allowRuntimeFetching = false;
   LicenseRegistry.addLicense(() async* {
-    yield LicenseEntryWithLineBreaks(['google_fonts'], await rootBundle.loadString('assets/google_fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['google_fonts'],
+        await rootBundle.loadString('assets/google_fonts/OFL.txt'));
   });
   await AppSettings.instance.load();
-  unawaited(TileCache.instance.probeSources()); // picks a working map server in the background
+  unawaited(TileCache.instance
+      .probeSources()); // picks a working map server in the background
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(

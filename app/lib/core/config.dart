@@ -15,6 +15,7 @@ const String privacyPolicyUrl = '$apiBaseUrl/privacy';
 /// Without it (or if CARTO fails) the app uses OpenStreetMap tiles, darkened on-device.
 const String cartoKey = String.fromEnvironment('CARTO_KEY');
 const bool hasCartoKey = cartoKey != '';
+
 /// Sent to tile servers in the User-Agent (must match the real Android applicationId).
 const String userAgentPackageName = 'com.amjad.looprun';
 

@@ -34,7 +34,11 @@ class ModeToggle extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: AppColors.accentGradient,
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.3), blurRadius: 16)],
+                boxShadow: [
+                  BoxShadow(
+                      color: AppColors.lime.withValues(alpha: 0.3),
+                      blurRadius: 16)
+                ],
               ),
             ),
           ),
@@ -58,9 +62,11 @@ class ModeToggle extends StatelessWidget {
           onChanged(mode);
         },
         child: TweenAnimationBuilder<Color?>(
-          tween: ColorTween(end: selected ? Colors.black : AppColors.textSecondary),
+          tween: ColorTween(
+              end: selected ? Colors.black : AppColors.textSecondary),
           duration: const Duration(milliseconds: 250),
-          builder: (_, c, __) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          builder: (_, c, __) =>
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             AnimatedScale(
               scale: selected ? 1.15 : 1,
               duration: const Duration(milliseconds: 300),
@@ -68,7 +74,10 @@ class ModeToggle extends StatelessWidget {
               child: Icon(icon, color: c, size: 20),
             ),
             const SizedBox(width: 6),
-            Text(label, style: AppText.display(15, color: c ?? AppColors.textSecondary, weight: FontWeight.w600)),
+            Text(label,
+                style: AppText.display(15,
+                    color: c ?? AppColors.textSecondary,
+                    weight: FontWeight.w600)),
           ]),
         ),
       ),

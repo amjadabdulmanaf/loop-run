@@ -31,7 +31,9 @@ class LoopOption {
         'ascent_m': ascentM,
         'est_duration_s': estDurationS,
         'overlap_ratio': overlapRatio,
-        'points': [for (final p in points) [p.latitude, p.longitude]],
+        'points': [
+          for (final p in points) [p.latitude, p.longitude]
+        ],
       };
 
   factory LoopOption.fromJson(Map<String, dynamic> j) => LoopOption(
@@ -43,7 +45,8 @@ class LoopOption {
         estDurationS: j['est_duration_s'] as int,
         overlapRatio: (j['overlap_ratio'] as num).toDouble(),
         points: (j['points'] as List)
-            .map((p) => LatLng((p[0] as num).toDouble(), (p[1] as num).toDouble()))
+            .map((p) =>
+                LatLng((p[0] as num).toDouble(), (p[1] as num).toDouble()))
             .toList(),
       );
 }
@@ -68,6 +71,7 @@ class PlaceResult {
 
   factory PlaceResult.fromJson(Map<String, dynamic> j) => PlaceResult(
         label: j['label'] as String,
-        point: LatLng((j['lat'] as num).toDouble(), (j['lon'] as num).toDouble()),
+        point:
+            LatLng((j['lat'] as num).toDouble(), (j['lon'] as num).toDouble()),
       );
 }

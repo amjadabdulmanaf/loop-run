@@ -28,7 +28,8 @@ class TileCache {
   Future<void> probeSources() async {
     final sources = TileSources.instance.sources;
     for (var i = 0; i < sources.length; i++) {
-      final url = tileUrl(sources[i].urlTemplate, const TileXY(2, 2, 1), subdomains: sources[i].subdomains);
+      final url = tileUrl(sources[i].urlTemplate, const TileXY(2, 2, 1),
+          subdomains: sources[i].subdomains);
       try {
         final res = await _dio.get<List<int>>(url);
         if (res.data?.isNotEmpty ?? false) {
@@ -49,14 +50,17 @@ class TileCache {
   /// Downloads tiles around a route (zoom 13-17, one deeper on retina screens)
   /// into flutter_map's cache (best effort, runs in the background).
   Future<void> prefetchRoute(List<LatLng> route,
-      {required bool retina, List<int> zooms = const [13, 14, 15, 16, 17], double paddingM = 250}) async {
+      {required bool retina,
+      List<int> zooms = const [13, 14, 15, 16, 17],
+      double paddingM = 250}) async {
     final source = TileSources.instance.current;
     if (route.isEmpty || !source.allowPrefetch) return;
     final cache = BuiltInMapCachingProvider.getOrCreateInstance();
     if (!cache.isSupported) return;
 
     final zs = retina ? [for (final z in zooms) z + 1] : zooms;
-    final tiles = tilesAroundPath([for (final r in route) GeoPoint(r.latitude, r.longitude)],
+    final tiles = tilesAroundPath(
+        [for (final r in route) GeoPoint(r.latitude, r.longitude)],
         zooms: zs, paddingM: paddingM);
     if (tiles.length > 2000) {
       return; // very long route: don't hammer the tile server
@@ -65,13 +69,17 @@ class TileCache {
     var next = 0;
     Future<void> worker() async {
       while (next < tiles.length) {
-        final url = tileUrl(source.urlTemplate, tiles[next++], subdomains: source.subdomains);
+        final url = tileUrl(source.urlTemplate, tiles[next++],
+            subdomains: source.subdomains);
         try {
           if (await cache.getTile(url) != null) continue;
           final res = await _dio.get<List<int>>(url);
           final data = res.data;
           if (data == null || data.isEmpty) continue;
-          final headers = {for (final e in res.headers.map.entries) e.key.toLowerCase(): e.value.join(',')};
+          final headers = {
+            for (final e in res.headers.map.entries)
+              e.key.toLowerCase(): e.value.join(',')
+          };
           await cache.putTile(
             url: url,
             metadata: CachedMapTileMetadata.fromHttpHeaders(headers),

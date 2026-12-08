@@ -25,9 +25,11 @@ class BrandMarkPainter extends CustomPainter {
     return Path()
       ..moveTo(cx, cy + r)
       ..lineTo(cx - half, cy + r)
-      ..arcTo(Rect.fromCircle(center: Offset(cx - half, cy), radius: r), math.pi / 2, math.pi, false)
+      ..arcTo(Rect.fromCircle(center: Offset(cx - half, cy), radius: r),
+          math.pi / 2, math.pi, false)
       ..lineTo(cx + half, cy - r)
-      ..arcTo(Rect.fromCircle(center: Offset(cx + half, cy), radius: r), -math.pi / 2, math.pi, false)
+      ..arcTo(Rect.fromCircle(center: Offset(cx + half, cy), radius: r),
+          -math.pi / 2, math.pi, false)
       ..lineTo(cx, cy + r);
   }
 
@@ -59,7 +61,8 @@ class BrandMarkPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // faint full track
-    canvas.drawPath(metric.extractPath(0, total), stroked(stroke)..color = AppColors.lime.withValues(alpha: 0.16));
+    canvas.drawPath(metric.extractPath(0, total),
+        stroked(stroke)..color = AppColors.lime.withValues(alpha: 0.16));
     final litPath = lit();
     // soft glow
     if (glow > 0) {
@@ -75,8 +78,10 @@ class BrandMarkPainter extends CustomPainter {
     // runner dot with a dark ring
     final tan = metric.getTangentForOffset((head % 1) * total);
     if (tan != null) {
-      canvas.drawCircle(tan.position, stroke * 0.95, Paint()..color = AppColors.bg);
-      canvas.drawCircle(tan.position, stroke * 0.72, Paint()..color = const Color(0xFFFFFFFF));
+      canvas.drawCircle(
+          tan.position, stroke * 0.95, Paint()..color = AppColors.bg);
+      canvas.drawCircle(tan.position, stroke * 0.72,
+          Paint()..color = const Color(0xFFFFFFFF));
     }
   }
 

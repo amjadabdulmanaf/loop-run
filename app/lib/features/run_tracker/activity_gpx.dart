@@ -33,7 +33,12 @@ String activityGpx(ActivityDetail d) {
     startedAt: a.startedAt,
     points: [
       for (final pt in d.points)
-        GpxPoint(lat: pt.lat, lon: pt.lon, time: pt.time, ele: pt.altitude, segment: pt.segment),
+        GpxPoint(
+            lat: pt.lat,
+            lon: pt.lon,
+            time: pt.time,
+            ele: pt.altitude,
+            segment: pt.segment),
     ],
   );
 }

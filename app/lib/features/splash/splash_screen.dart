@@ -23,9 +23,10 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1900));
 
   static const _word = 'LoopRun';
 
@@ -33,7 +34,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _c.forward().whenComplete(_go);
-    Future.delayed(const Duration(milliseconds: 950), HapticFeedback.lightImpact);
+    Future.delayed(
+        const Duration(milliseconds: 950), HapticFeedback.lightImpact);
   }
 
   @override
@@ -51,14 +53,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
         return FadeTransition(
           opacity: curved,
-          child: ScaleTransition(scale: Tween(begin: 1.08, end: 1.0).animate(curved), child: child),
+          child: ScaleTransition(
+              scale: Tween(begin: 1.08, end: 1.0).animate(curved),
+              child: child),
         );
       },
     ));
   }
 
   /// 0..1 progress of [t] inside [begin, end].
-  double _seg(double t, double begin, double end, [Curve curve = Curves.easeOutCubic]) =>
+  double _seg(double t, double begin, double end,
+          [Curve curve = Curves.easeOutCubic]) =>
       curve.transform(((t - begin) / (end - begin)).clamp(0.0, 1.0));
 
   @override
@@ -88,44 +93,53 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               child: Center(
                 child: Transform.translate(
                   offset: Offset(0, -46 * lift),
-                  child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-                    SizedBox(
-                      width: SplashScreen.markWidth,
-                      height: SplashScreen.markWidth,
-                      child: CustomPaint(painter: BrandMarkPainter(head: head, length: length, glow: glow)),
-                    ),
-                    Positioned(
-                      top: SplashScreen.markWidth * 0.5 + 64,
-                      child: Column(children: [
-                        Row(mainAxisSize: MainAxisSize.min, children: [
-                          for (var i = 0; i < _word.length; i++)
-                            Builder(builder: (_) {
-                              final p = _seg(t, 0.42 + i * 0.035, 0.62 + i * 0.035, Curves.easeOutBack);
-                              return Opacity(
-                                opacity: p.clamp(0.0, 1.0),
-                                child: Transform.translate(
-                                  offset: Offset(0, 22 * (1 - p)),
-                                  child: Text(
-                                    _word[i],
-                                    style: AppText.display(42,
-                                        color: i < 4 ? AppColors.textPrimary : AppColors.lime),
-                                  ),
-                                ),
-                              );
-                            }),
-                        ]),
-                        const SizedBox(height: 10),
-                        Opacity(
-                          opacity: tagline,
-                          child: Transform.translate(
-                            offset: Offset(0, 8 * (1 - tagline)),
-                            child: Text('Run in circles. On purpose.',
-                                style: AppText.body(color: AppColors.textSecondary)),
-                          ),
+                  child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: SplashScreen.markWidth,
+                          height: SplashScreen.markWidth,
+                          child: CustomPaint(
+                              painter: BrandMarkPainter(
+                                  head: head, length: length, glow: glow)),
+                        ),
+                        Positioned(
+                          top: SplashScreen.markWidth * 0.5 + 64,
+                          child: Column(children: [
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              for (var i = 0; i < _word.length; i++)
+                                Builder(builder: (_) {
+                                  final p = _seg(t, 0.42 + i * 0.035,
+                                      0.62 + i * 0.035, Curves.easeOutBack);
+                                  return Opacity(
+                                    opacity: p.clamp(0.0, 1.0),
+                                    child: Transform.translate(
+                                      offset: Offset(0, 22 * (1 - p)),
+                                      child: Text(
+                                        _word[i],
+                                        style: AppText.display(42,
+                                            color: i < 4
+                                                ? AppColors.textPrimary
+                                                : AppColors.lime),
+                                      ),
+                                    ),
+                                  );
+                                }),
+                            ]),
+                            const SizedBox(height: 10),
+                            Opacity(
+                              opacity: tagline,
+                              child: Transform.translate(
+                                offset: Offset(0, 8 * (1 - tagline)),
+                                child: Text('Run in circles. On purpose.',
+                                    style: AppText.body(
+                                        color: AppColors.textSecondary)),
+                              ),
+                            ),
+                          ]),
                         ),
                       ]),
-                    ),
-                  ]),
                 ),
               ),
             ),

@@ -1,5 +1,6 @@
-String formatDistance(double meters) =>
-    meters >= 1000 ? '${(meters / 1000).toStringAsFixed(2)} km' : '${meters.round()} m';
+String formatDistance(double meters) => meters >= 1000
+    ? '${(meters / 1000).toStringAsFixed(2)} km'
+    : '${meters.round()} m';
 
 /// Rough "24 min" / "1h 05m" style.
 String formatDuration(int seconds) {
@@ -18,14 +19,30 @@ String formatClock(Duration d) {
 
 /// Pace in min/km: 5'42"
 String formatPace(double? secondsPerKm) {
-  if (secondsPerKm == null || !secondsPerKm.isFinite || secondsPerKm <= 0 || secondsPerKm > 60 * 60) {
+  if (secondsPerKm == null ||
+      !secondsPerKm.isFinite ||
+      secondsPerKm <= 0 ||
+      secondsPerKm > 60 * 60) {
     return "--'--\"";
   }
   final total = secondsPerKm.round();
   return "${total ~/ 60}'${(total % 60).toString().padLeft(2, '0')}\"";
 }
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec'
+];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 String formatMonth(DateTime d) => _months[d.month - 1];

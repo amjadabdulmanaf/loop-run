@@ -31,7 +31,8 @@ final _num = r'([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)';
 final _latRe = RegExp('\\blat\\s*=\\s*["\']$_num["\']');
 final _lonRe = RegExp('\\blon\\s*=\\s*["\']$_num["\']');
 final _eleRe = RegExp('<ele>\\s*$_num\\s*</ele>');
-final _nameRe = RegExp(r'<name>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*</name>');
+final _nameRe =
+    RegExp(r'<name>\s*(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?\s*</name>');
 
 /// Dependency-free GPX parser (good enough for files from Strava, Garmin, Komoot…).
 GpxRoute parseGpx(String xml) {
@@ -48,10 +49,14 @@ GpxRoute parseGpx(String xml) {
         continue;
       }
       pts.add(GeoPoint(lat, lon));
-      eles.add(double.tryParse(_eleRe.firstMatch(m.group(2) ?? '')?.group(1) ?? ''));
+      eles.add(
+          double.tryParse(_eleRe.firstMatch(m.group(2) ?? '')?.group(1) ?? ''));
     }
     if (pts.length >= 2) {
-      return GpxRoute(name: (name == null || name.isEmpty) ? null : name, points: pts, elevations: eles);
+      return GpxRoute(
+          name: (name == null || name.isEmpty) ? null : name,
+          points: pts,
+          elevations: eles);
     }
   }
   return GpxRoute(name: name, points: const [], elevations: const []);

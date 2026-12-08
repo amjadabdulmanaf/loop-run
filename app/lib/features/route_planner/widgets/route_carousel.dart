@@ -8,7 +8,11 @@ import 'route_option_card.dart';
 
 /// Swipeable loop cards; swiping changes the highlighted route on the map.
 class RouteCarousel extends StatefulWidget {
-  const RouteCarousel({super.key, required this.options, required this.selected, required this.onSelected});
+  const RouteCarousel(
+      {super.key,
+      required this.options,
+      required this.selected,
+      required this.onSelected});
 
   final List<LoopOption> options;
   final int selected;
@@ -19,7 +23,8 @@ class RouteCarousel extends StatefulWidget {
 }
 
 class _RouteCarouselState extends State<RouteCarousel> {
-  late final PageController _ctrl = PageController(viewportFraction: 0.82, initialPage: widget.selected);
+  late final PageController _ctrl =
+      PageController(viewportFraction: 0.82, initialPage: widget.selected);
 
   @override
   void dispose() {
@@ -39,7 +44,8 @@ class _RouteCarouselState extends State<RouteCarousel> {
       },
       itemBuilder: (_, i) => GestureDetector(
         onTap: () => _ctrl.animateToPage(i,
-            duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic),
+            duration: const Duration(milliseconds: 380),
+            curve: Curves.easeOutCubic),
         child: Padding(
           padding: const EdgeInsets.only(right: 10),
           child: RouteOptionCard(
@@ -49,10 +55,12 @@ class _RouteCarouselState extends State<RouteCarousel> {
             selected: i == widget.selected,
           ),
         ),
-      )
-          .animate()
-          .fadeIn(delay: (90 * i).ms, duration: 420.ms)
-          .slideX(begin: 0.35, end: 0, delay: (90 * i).ms, duration: 520.ms, curve: Curves.easeOutCubic),
+      ).animate().fadeIn(delay: (90 * i).ms, duration: 420.ms).slideX(
+          begin: 0.35,
+          end: 0,
+          delay: (90 * i).ms,
+          duration: 520.ms,
+          curve: Curves.easeOutCubic),
     );
   }
 }

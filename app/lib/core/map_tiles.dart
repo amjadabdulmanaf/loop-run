@@ -21,7 +21,8 @@ const ColorFilter _grayRoads = ColorFilter.matrix(<double>[
   0, 0, 0, 1, 0,
 ]);
 
-Widget grayRoadsTileBuilder(BuildContext context, Widget tileWidget, TileImage tile) =>
+Widget grayRoadsTileBuilder(
+        BuildContext context, Widget tileWidget, TileImage tile) =>
     ColorFiltered(colorFilter: _grayRoads, child: tileWidget);
 
 /// The one tile layer used by every map in the app.
@@ -63,7 +64,8 @@ class _AppTileLayerState extends State<AppTileLayer> {
     final reason = http != null
         ? 'HTTP ${http.statusCode} from ${http.uri.host}'
         : 'network error (${error.runtimeType})';
-    TileSources.instance.reportFailure(sourceId, httpStatus: http?.statusCode, reason: reason);
+    TileSources.instance
+        .reportFailure(sourceId, httpStatus: http?.statusCode, reason: reason);
   }
 
   @override

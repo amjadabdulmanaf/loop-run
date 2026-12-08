@@ -17,7 +17,8 @@ import '../strava/strava_widgets.dart';
 import 'activity_gpx.dart';
 
 class RunSummaryScreen extends StatefulWidget {
-  const RunSummaryScreen({super.key, required this.activityId, this.celebrate = false});
+  const RunSummaryScreen(
+      {super.key, required this.activityId, this.celebrate = false});
 
   final int activityId;
   final bool celebrate;
@@ -26,10 +27,12 @@ class RunSummaryScreen extends StatefulWidget {
   State<RunSummaryScreen> createState() => _RunSummaryScreenState();
 }
 
-class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerProviderStateMixin {
-  late final Future<ActivityDetail?> _detail = RunDatabase.instance.getActivity(widget.activityId);
-  late final AnimationController _reveal =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+class _RunSummaryScreenState extends State<RunSummaryScreen>
+    with SingleTickerProviderStateMixin {
+  late final Future<ActivityDetail?> _detail =
+      RunDatabase.instance.getActivity(widget.activityId);
+  late final AnimationController _reveal = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1800));
 
   @override
   void dispose() {
@@ -43,7 +46,8 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
     if (!await confirmDeleteActivity(context)) return;
     await RunDatabase.instance.deleteActivity(widget.activityId);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Activity deleted')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Activity deleted')));
     if (widget.celebrate) {
       _done();
     } else {
@@ -61,11 +65,13 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
       await Downloads.share(
         activityFileName(a),
         activityGpx(d),
-        subject: 'LoopRun · ${activityTitle(a)} · ${formatDateTime(a.startedAt)}',
+        subject:
+            'LoopRun · ${activityTitle(a)} · ${formatDateTime(a.startedAt)}',
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not export: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Could not export: $e')));
       }
     } finally {
       if (mounted) setState(() => _sharing = false);
@@ -79,11 +85,13 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
         future: _detail,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: AnimatedLoopLogo(size: 64, repeat: true));
+            return const Center(
+                child: AnimatedLoopLogo(size: 64, repeat: true));
           }
           final d = snap.data;
           if (d == null) {
-            return Center(child: Text('Activity not found', style: AppText.body()));
+            return Center(
+                child: Text('Activity not found', style: AppText.body()));
           }
           if (!_reveal.isAnimating && !_reveal.isCompleted) {
             Future.delayed(const Duration(milliseconds: 400), () {
@@ -112,19 +120,23 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
               Row(children: [
                 const AnimatedLoopLogo(size: 44),
                 const SizedBox(width: 12),
-                Text(a.mode == 'walk' ? 'Walk complete' : 'Run complete', style: AppText.display(28))
+                Text(a.mode == 'walk' ? 'Walk complete' : 'Run complete',
+                        style: AppText.display(28))
                     .animate()
                     .fadeIn(delay: 300.ms)
                     .slideX(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
               ])
             else
-              Text(a.mode == 'walk' ? 'Walk' : 'Run', style: AppText.display(28)),
+              Text(a.mode == 'walk' ? 'Walk' : 'Run',
+                  style: AppText.display(28)),
             const SizedBox(height: 6),
-            Text(formatDateTime(a.startedAt), style: AppText.body(color: AppColors.textSecondary)),
+            Text(formatDateTime(a.startedAt),
+                style: AppText.body(color: AppColors.textSecondary)),
             if (a.interrupted)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('Recording was interrupted — showing what was saved.',
+                child: Text(
+                    'Recording was interrupted — showing what was saved.',
                     style: AppText.body(color: AppColors.coral, size: 13)),
               ),
             const SizedBox(height: 20),
@@ -148,22 +160,28 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
               onTap: () => _shareGpx(d),
               child: _sharing
                   ? const AnimatedLoopLogo(size: 22, repeat: true)
-                  : const Icon(Icons.ios_share_rounded, size: 20, color: AppColors.textPrimary),
+                  : const Icon(Icons.ios_share_rounded,
+                      size: 20, color: AppColors.textPrimary),
             ),
             const SizedBox(width: 10),
           ],
           GlassIconButton(
             tooltip: 'Delete activity',
             onTap: _delete,
-            child: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.coral),
+            child: const Icon(Icons.delete_outline_rounded,
+                size: 20, color: AppColors.coral),
           ),
-        ]).animate().fadeIn(delay: 600.ms).scaleXY(begin: 0.6, end: 1, curve: Curves.easeOutBack),
+        ])
+            .animate()
+            .fadeIn(delay: 600.ms)
+            .scaleXY(begin: 0.6, end: 1, curve: Curves.easeOutBack),
       ),
       Positioned(
         top: MediaQuery.of(context).padding.top + 8,
         left: 16,
         child: GlassIconButton(
-          icon: widget.celebrate ? Icons.close_rounded : Icons.arrow_back_rounded,
+          icon:
+              widget.celebrate ? Icons.close_rounded : Icons.arrow_back_rounded,
           onTap: widget.celebrate ? _done : () => Navigator.of(context).pop(),
         ),
       ),
@@ -194,7 +212,10 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
                 .scaleXY(begin: 0.6, end: 1, curve: Curves.easeOutBack),
           if (widget.celebrate && !showStrava)
             Expanded(
-              child: GradientActionButton(label: 'Done', icon: Icons.check_rounded, onPressed: _done)
+              child: GradientActionButton(
+                      label: 'Done',
+                      icon: Icons.check_rounded,
+                      onPressed: _done)
                   .animate()
                   .fadeIn(delay: 900.ms)
                   .slideY(begin: 1, end: 0, curve: Curves.easeOutCubic),
@@ -220,7 +241,9 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
     if (all.length < 2) {
       return SizedBox(
         height: height,
-        child: const Center(child: Icon(Icons.map_outlined, size: 48, color: AppColors.textSecondary)),
+        child: const Center(
+            child: Icon(Icons.map_outlined,
+                size: 48, color: AppColors.textSecondary)),
       );
     }
     final totalPts = segments.fold<int>(0, (n, s) => n + s.length);
@@ -235,20 +258,27 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
               padding: const EdgeInsets.fromLTRB(40, 90, 40, 40),
             ),
             backgroundColor: AppColors.bg,
-            backgroundGridOptions: null, // plain dark background instead of a grid while tiles load
-            interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+            backgroundGridOptions:
+                null, // plain dark background instead of a grid while tiles load
+            interactionOptions:
+                const InteractionOptions(flags: InteractiveFlag.none),
           ),
           children: [
             const AppTileLayer(),
             if (route.length >= 2)
               PolylineLayer(polylines: [
-                Polyline(points: route, strokeWidth: 4, color: AppColors.textSecondary.withValues(alpha: 0.35)),
+                Polyline(
+                    points: route,
+                    strokeWidth: 4,
+                    color: AppColors.textSecondary.withValues(alpha: 0.35)),
               ]),
             AnimatedBuilder(
               animation: _reveal,
               builder: (_, __) {
                 // draw the recorded track progressively, segment by segment
-                var budget = (totalPts * Curves.easeInOutCubic.transform(_reveal.value)).ceil();
+                var budget =
+                    (totalPts * Curves.easeInOutCubic.transform(_reveal.value))
+                        .ceil();
                 final lines = <Polyline>[];
                 for (final s in segments) {
                   if (budget <= 1) break;
@@ -257,8 +287,12 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
                   if (take < 2) continue;
                   final pts = s.sublist(0, take);
                   lines
-                    ..add(Polyline(points: pts, strokeWidth: 14, color: AppColors.lime.withValues(alpha: 0.18)))
-                    ..add(Polyline(points: pts, strokeWidth: 4, color: AppColors.lime));
+                    ..add(Polyline(
+                        points: pts,
+                        strokeWidth: 14,
+                        color: AppColors.lime.withValues(alpha: 0.18)))
+                    ..add(Polyline(
+                        points: pts, strokeWidth: 4, color: AppColors.lime));
                 }
                 return PolylineLayer(polylines: lines);
               },
@@ -266,7 +300,9 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
           ],
         ),
         const Positioned(
-          left: 0, right: 0, bottom: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -288,11 +324,20 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
     final a = d.activity;
     final climb = _elevationGain(d.points);
     final tiles = <Widget>[
-      _StatTile(label: 'DISTANCE', value: a.distanceM / 1000, decimals: 2, unit: 'km', highlight: true),
-      _StatTile(label: 'MOVING TIME', text: formatClock(Duration(seconds: a.movingS))),
-      _StatTile(label: 'AVG PACE', text: formatPace(a.avgPaceSPerKm), unit: '/km'),
+      _StatTile(
+          label: 'DISTANCE',
+          value: a.distanceM / 1000,
+          decimals: 2,
+          unit: 'km',
+          highlight: true),
+      _StatTile(
+          label: 'MOVING TIME',
+          text: formatClock(Duration(seconds: a.movingS))),
+      _StatTile(
+          label: 'AVG PACE', text: formatPace(a.avgPaceSPerKm), unit: '/km'),
       if (a.routeDistanceM != null)
-        _StatTile(label: 'LOOP DONE', value: a.progress * 100, decimals: 0, unit: '%')
+        _StatTile(
+            label: 'LOOP DONE', value: a.progress * 100, decimals: 0, unit: '%')
       else
         _StatTile(label: 'CLIMB', value: climb, decimals: 0, unit: 'm'),
     ];
@@ -308,18 +353,26 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
           tiles[i]
               .animate()
               .fadeIn(delay: (120 * i + 200).ms, duration: 400.ms)
-              .slideY(begin: 0.3, end: 0, delay: (120 * i + 200).ms, curve: Curves.easeOutCubic),
+              .slideY(
+                  begin: 0.3,
+                  end: 0,
+                  delay: (120 * i + 200).ms,
+                  curve: Curves.easeOutCubic),
       ],
     );
   }
 
   double _elevationGain(List<StoredPoint> pts) {
-    final alts = [for (final p in pts) if (p.altitude != null) p.altitude!];
+    final alts = [
+      for (final p in pts)
+        if (p.altitude != null) p.altitude!
+    ];
     if (alts.length < 5) return 0;
     // 5-point moving average to tame GPS altitude noise
     final smooth = <double>[];
     for (var i = 0; i < alts.length; i++) {
-      final lo = (i - 2).clamp(0, alts.length - 1).toInt(), hi = (i + 2).clamp(0, alts.length - 1).toInt();
+      final lo = (i - 2).clamp(0, alts.length - 1).toInt(),
+          hi = (i + 2).clamp(0, alts.length - 1).toInt();
       var sum = 0.0;
       for (var j = lo; j <= hi; j++) {
         sum += alts[j];
@@ -335,19 +388,25 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
   }
 
   Widget _splits(List<StoredSplit> splits) {
-    final fastest = splits.map((s) => s.durationS).reduce((a, b) => a < b ? a : b);
-    final slowest = splits.map((s) => s.durationS).reduce((a, b) => a > b ? a : b);
+    final fastest =
+        splits.map((s) => s.durationS).reduce((a, b) => a < b ? a : b);
+    final slowest =
+        splits.map((s) => s.durationS).reduce((a, b) => a > b ? a : b);
     return Column(children: [
       for (var i = 0; i < splits.length; i++)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(children: [
-            SizedBox(width: 44, child: Text('KM ${splits[i].km}', style: AppText.label())),
+            SizedBox(
+                width: 44,
+                child: Text('KM ${splits[i].km}', style: AppText.label())),
             Expanded(
               child: LayoutBuilder(builder: (_, c) {
                 // faster split = longer bar
                 final range = (slowest - fastest).toDouble();
-                final f = range == 0 ? 1.0 : 1 - (splits[i].durationS - fastest) / range * 0.6;
+                final f = range == 0
+                    ? 1.0
+                    : 1 - (splits[i].durationS - fastest) / range * 0.6;
                 final isFastest = splits[i].durationS == fastest;
                 return Align(
                   alignment: Alignment.centerLeft,
@@ -374,7 +433,9 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
               child: Text(formatPace(splits[i].durationS.toDouble()),
                   textAlign: TextAlign.right,
                   style: AppText.display(16,
-                      color: splits[i].durationS == fastest ? AppColors.lime : AppColors.textPrimary)),
+                      color: splits[i].durationS == fastest
+                          ? AppColors.lime
+                          : AppColors.textPrimary)),
             ),
           ]),
         ),
@@ -383,7 +444,13 @@ class _RunSummaryScreenState extends State<RunSummaryScreen> with SingleTickerPr
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, this.value, this.decimals = 0, this.text, this.unit, this.highlight = false});
+  const _StatTile(
+      {required this.label,
+      this.value,
+      this.decimals = 0,
+      this.text,
+      this.unit,
+      this.highlight = false});
 
   final String label;
   final double? value;
@@ -400,36 +467,46 @@ class _StatTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: highlight ? AppColors.lime.withValues(alpha: 0.5) : AppColors.border),
+        border: Border.all(
+            color: highlight
+                ? AppColors.lime.withValues(alpha: 0.5)
+                : AppColors.border),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(label, style: AppText.label()),
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: value != null
-                  ? TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: value!),
-                      duration: const Duration(milliseconds: 1200),
-                      curve: Curves.easeOutCubic,
-                      builder: (_, v, __) => Text(v.toStringAsFixed(decimals), style: AppText.display(32, color: color)),
-                    )
-                  : Text(text ?? '', style: AppText.display(32, color: color)),
-            ),
-          ),
-          if (unit != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 3),
-              child: Text(unit!, style: AppText.display(14, color: AppColors.textSecondary)),
-            ),
-        ]),
-      ]),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: AppText.label()),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: value != null
+                      ? TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: value!),
+                          duration: const Duration(milliseconds: 1200),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, v, __) => Text(
+                              v.toStringAsFixed(decimals),
+                              style: AppText.display(32, color: color)),
+                        )
+                      : Text(text ?? '',
+                          style: AppText.display(32, color: color)),
+                ),
+              ),
+              if (unit != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 3),
+                  child: Text(unit!,
+                      style:
+                          AppText.display(14, color: AppColors.textSecondary)),
+                ),
+            ]),
+          ]),
     );
   }
 }
-
 
 /// Round lime "Done" button used next to the Strava button.
 class _DoneCircleButton extends StatelessWidget {
@@ -455,9 +532,15 @@ class _DoneCircleButton extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: AppColors.accentGradient,
               shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6))],
+              boxShadow: [
+                BoxShadow(
+                    color: AppColors.lime.withValues(alpha: 0.35),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6))
+              ],
             ),
-            child: const Icon(Icons.check_rounded, color: Colors.black, size: 26),
+            child:
+                const Icon(Icons.check_rounded, color: Colors.black, size: 26),
           ),
         ),
       ),

@@ -7,7 +7,8 @@ class GeoPoint {
   final double lon;
 
   @override
-  String toString() => 'GeoPoint(${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)})';
+  String toString() =>
+      'GeoPoint(${lat.toStringAsFixed(6)}, ${lon.toStringAsFixed(6)})';
 }
 
 const double earthRadiusM = 6371000.0;
@@ -59,7 +60,8 @@ class RouteMatcher {
 
   /// Closest point on the route, optionally restricted to the along-route
   /// window [fromAlong, toAlong] (used so a loop's finish isn't confused with its start).
-  RouteMatch? match(GeoPoint p, {double fromAlong = 0, double toAlong = double.infinity}) {
+  RouteMatch? match(GeoPoint p,
+      {double fromAlong = 0, double toAlong = double.infinity}) {
     final px = (p.lon - _lon0) * _kx, py = (p.lat - _lat0) * _ky;
     var best = double.infinity;
     var bestAlong = 0.0;
@@ -71,7 +73,8 @@ class RouteMatcher {
       final segLen = s1 - s0;
       final l2 = dx * dx + dy * dy;
       var t = l2 == 0 ? 0.0 : ((px - ax) * dx + (py - ay) * dy) / l2;
-      final tLo = segLen == 0 ? 0.0 : ((fromAlong - s0) / segLen).clamp(0.0, 1.0);
+      final tLo =
+          segLen == 0 ? 0.0 : ((fromAlong - s0) / segLen).clamp(0.0, 1.0);
       final tHi = segLen == 0 ? 1.0 : ((toAlong - s0) / segLen).clamp(0.0, 1.0);
       t = t.clamp(tLo, tHi).toDouble();
       final cx = ax + t * dx, cy = ay + t * dy;
@@ -93,7 +96,8 @@ class RouteMatcher {
     final segLen = _cum[i] - _cum[i - 1];
     final f = segLen <= 0 ? 0.0 : (a - _cum[i - 1]) / segLen;
     final p0 = points[i - 1], p1 = points[i];
-    return GeoPoint(p0.lat + (p1.lat - p0.lat) * f, p0.lon + (p1.lon - p0.lon) * f);
+    return GeoPoint(
+        p0.lat + (p1.lat - p0.lat) * f, p0.lon + (p1.lon - p0.lon) * f);
   }
 
   /// Sub-polyline between two along-route distances.

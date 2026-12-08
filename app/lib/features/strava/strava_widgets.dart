@@ -17,13 +17,18 @@ const _stravaDashboard = 'https://www.strava.com/dashboard';
 Future<void> _open(BuildContext context, String url, LaunchMode mode) async {
   final ok = await launchUrl(Uri.parse(url), mode: mode);
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the browser.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the browser.')));
   }
 }
 
 /// Orange Strava-style button.
 class StravaButton extends StatelessWidget {
-  const StravaButton({super.key, required this.label, required this.onPressed, required this.icon});
+  const StravaButton(
+      {super.key,
+      required this.label,
+      required this.onPressed,
+      required this.icon});
 
   final String label;
   final VoidCallback onPressed;
@@ -37,15 +42,19 @@ class StravaButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: stravaOrange,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
         ),
         onPressed: onPressed,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 20),
           const SizedBox(width: 10),
           Flexible(
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: AppText.display(16, color: Colors.white, weight: FontWeight.w600)),
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.display(16,
+                    color: Colors.white, weight: FontWeight.w600)),
           ),
         ]),
       ),
@@ -58,7 +67,8 @@ class StravaButton extends StatelessWidget {
 /// Saves the run as GPX in Download/LoopRun, then guides the user through
 /// Strava's upload page. "I've uploaded it" marks the activity as sent.
 class StravaUploadCard extends StatefulWidget {
-  const StravaUploadCard({super.key, required this.detail, this.compact = false});
+  const StravaUploadCard(
+      {super.key, required this.detail, this.compact = false});
 
   final ActivityDetail detail;
 
@@ -83,11 +93,13 @@ class _StravaUploadCardState extends State<StravaUploadCard> {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (_) => _UploadGuideSheet(
         fileName: name,
         savedPath: savedPath,
-        onShareFile: () => Downloads.share(name, gpx, subject: activityTitle(d.activity)),
+        onShareFile: () =>
+            Downloads.share(name, gpx, subject: activityTitle(d.activity)),
       ),
     );
     if (uploaded == true) {
@@ -103,7 +115,8 @@ class _StravaUploadCardState extends State<StravaUploadCard> {
     if (widget.detail.points.length < 2) return const SizedBox.shrink();
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 350),
-      transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: a, child: c)),
+      transitionBuilder: (c, a) => FadeTransition(
+          opacity: a, child: ScaleTransition(scale: a, child: c)),
       child: _sent
           ? Container(
               key: const ValueKey('sent'),
@@ -116,17 +129,26 @@ class _StravaUploadCardState extends State<StravaUploadCard> {
               child: Row(children: [
                 const Icon(Icons.check_circle_rounded, color: stravaOrange)
                     .animate()
-                    .scaleXY(begin: 0.4, end: 1, duration: 450.ms, curve: Curves.easeOutBack),
+                    .scaleXY(
+                        begin: 0.4,
+                        end: 1,
+                        duration: 450.ms,
+                        curve: Curves.easeOutBack),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(widget.compact ? 'On Strava' : 'Sent to Strava',
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.display(17)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.display(17)),
                 ),
                 TextButton.icon(
                   // Opens the Strava app if installed.
-                  onPressed: () => _open(context, _stravaDashboard, LaunchMode.externalApplication),
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18, color: stravaOrange),
-                  label: Text(widget.compact ? 'Open' : 'Open Strava', style: AppText.body(color: stravaOrange, size: 14)),
+                  onPressed: () => _open(context, _stravaDashboard,
+                      LaunchMode.externalApplication),
+                  icon: const Icon(Icons.open_in_new_rounded,
+                      size: 18, color: stravaOrange),
+                  label: Text(widget.compact ? 'Open' : 'Open Strava',
+                      style: AppText.body(color: stravaOrange, size: 14)),
                 ),
               ]),
             )
@@ -142,7 +164,10 @@ class _StravaUploadCardState extends State<StravaUploadCard> {
 
 /// Step-by-step guide. Pops `true` when the user confirms the upload.
 class _UploadGuideSheet extends StatelessWidget {
-  const _UploadGuideSheet({required this.fileName, required this.savedPath, required this.onShareFile});
+  const _UploadGuideSheet(
+      {required this.fileName,
+      required this.savedPath,
+      required this.onShareFile});
 
   final String fileName;
   final String? savedPath; // null = couldn't save to Downloads on this phone
@@ -155,15 +180,20 @@ class _UploadGuideSheet extends StatelessWidget {
             width: 26,
             height: 26,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: stravaOrange.withValues(alpha: 0.15), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+                color: stravaOrange.withValues(alpha: 0.15),
+                shape: BoxShape.circle),
             child: Text('$n', style: AppText.display(14, color: stravaOrange)),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: AppText.body(size: 15)),
               const SizedBox(height: 2),
-              Text(body, style: AppText.body(color: AppColors.textSecondary, size: 12)),
+              Text(body,
+                  style:
+                      AppText.body(color: AppColors.textSecondary, size: 12)),
             ]),
           ),
         ]),
@@ -175,55 +205,68 @@ class _UploadGuideSheet extends StatelessWidget {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text('Upload to Strava', style: AppText.display(24)),
-          const SizedBox(height: 16),
-          if (saved)
-            _step(1, 'Saved to your phone ✓', '$savedPath')
-          else
-            _step(1, 'Save the file', 'Tap "Save file" below and choose Files / Downloads.'),
-          _step(2, 'Open Strava\'s upload page', 'Log in to Strava if it asks.'),
-          _step(3, 'Choose the file', 'Tap "Choose files" and pick $fileName from Downloads › LoopRun.'),
-          Text(
-            'Tip: if the page asks you to use the Strava app, tap "Open in Chrome instead", '
-            'then turn on "Desktop site" in Chrome\'s ⋮ menu.',
-            style: AppText.body(color: AppColors.textSecondary, size: 12),
-          ),
-          const SizedBox(height: 18),
-          if (!saved) ...[
-            OutlinedButton.icon(
-              onPressed: onShareFile,
-              icon: const Icon(Icons.save_alt_rounded),
-              label: const Text('Save file'),
-            ),
-            const SizedBox(height: 10),
-          ],
-          StravaButton(
-            label: 'Open Strava upload',
-            icon: Icons.open_in_new_rounded,
-            // In-app browser tab: the Strava app itself can't import files.
-            onPressed: () => _open(context, _stravaUploadPage, LaunchMode.inAppBrowserView),
-          ),
-          const SizedBox(height: 6),
-          TextButton(
-            onPressed: () => _open(context, _stravaUploadPage, LaunchMode.externalApplication),
-            child: Text('Open in Chrome instead', style: AppText.body(color: AppColors.textSecondary, size: 13)),
-          ),
-          const Divider(color: AppColors.border),
-          TextButton.icon(
-            onPressed: () => Navigator.pop(context, true),
-            icon: const Icon(Icons.check_rounded, color: stravaOrange),
-            label: Text('I\'ve uploaded it', style: AppText.body(color: stravaOrange, size: 15)),
-          ),
-        ]),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                      color: AppColors.border,
+                      borderRadius: BorderRadius.circular(2)),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text('Upload to Strava', style: AppText.display(24)),
+              const SizedBox(height: 16),
+              if (saved)
+                _step(1, 'Saved to your phone ✓', '$savedPath')
+              else
+                _step(1, 'Save the file',
+                    'Tap "Save file" below and choose Files / Downloads.'),
+              _step(2, 'Open Strava\'s upload page',
+                  'Log in to Strava if it asks.'),
+              _step(3, 'Choose the file',
+                  'Tap "Choose files" and pick $fileName from Downloads › LoopRun.'),
+              Text(
+                'Tip: if the page asks you to use the Strava app, tap "Open in Chrome instead", '
+                'then turn on "Desktop site" in Chrome\'s ⋮ menu.',
+                style: AppText.body(color: AppColors.textSecondary, size: 12),
+              ),
+              const SizedBox(height: 18),
+              if (!saved) ...[
+                OutlinedButton.icon(
+                  onPressed: onShareFile,
+                  icon: const Icon(Icons.save_alt_rounded),
+                  label: const Text('Save file'),
+                ),
+                const SizedBox(height: 10),
+              ],
+              StravaButton(
+                label: 'Open Strava upload',
+                icon: Icons.open_in_new_rounded,
+                // In-app browser tab: the Strava app itself can't import files.
+                onPressed: () => _open(
+                    context, _stravaUploadPage, LaunchMode.inAppBrowserView),
+              ),
+              const SizedBox(height: 6),
+              TextButton(
+                onPressed: () => _open(
+                    context, _stravaUploadPage, LaunchMode.externalApplication),
+                child: Text('Open in Chrome instead',
+                    style:
+                        AppText.body(color: AppColors.textSecondary, size: 13)),
+              ),
+              const Divider(color: AppColors.border),
+              TextButton.icon(
+                onPressed: () => Navigator.pop(context, true),
+                icon: const Icon(Icons.check_rounded, color: stravaOrange),
+                label: Text('I\'ve uploaded it',
+                    style: AppText.body(color: stravaOrange, size: 15)),
+              ),
+            ]),
       ),
     );
   }

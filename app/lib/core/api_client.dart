@@ -55,7 +55,8 @@ class ApiClient {
     }
   }
 
-  Future<List<PlaceResult>> geocode(String query, {double? lat, double? lon}) async {
+  Future<List<PlaceResult>> geocode(String query,
+      {double? lat, double? lon}) async {
     try {
       final res = await _dio.get('/geocode', queryParameters: {
         'q': query,

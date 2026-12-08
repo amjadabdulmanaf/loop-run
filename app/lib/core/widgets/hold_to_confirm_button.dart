@@ -26,14 +26,16 @@ class HoldToConfirmButton extends StatefulWidget {
   State<HoldToConfirmButton> createState() => _HoldToConfirmButtonState();
 }
 
-class _HoldToConfirmButtonState extends State<HoldToConfirmButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.holdFor)
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) {
-        HapticFeedback.heavyImpact();
-        widget.onConfirmed();
-      }
-    });
+class _HoldToConfirmButtonState extends State<HoldToConfirmButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: widget.holdFor)
+        ..addStatusListener((s) {
+          if (s == AnimationStatus.completed) {
+            HapticFeedback.heavyImpact();
+            widget.onConfirmed();
+          }
+        });
 
   @override
   void dispose() {
@@ -71,7 +73,8 @@ class _HoldToConfirmButtonState extends State<HoldToConfirmButton> with SingleTi
                   height: widget.size - 14,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Color.lerp(AppColors.surfaceHigh, widget.color, _c.value * 0.6),
+                    color: Color.lerp(
+                        AppColors.surfaceHigh, widget.color, _c.value * 0.6),
                   ),
                   child: Icon(widget.icon, color: widget.color, size: 30),
                 ),
@@ -106,5 +109,6 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RingPainter old) => old.t != t || old.color != color;
+  bool shouldRepaint(covariant _RingPainter old) =>
+      old.t != t || old.color != color;
 }

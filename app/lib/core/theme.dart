@@ -26,20 +26,24 @@ class AppColors {
 
 class AppText {
   // Resolved once; each call only copies the style.
-  static final TextStyle _display = GoogleFonts.spaceGrotesk(height: 1.0, letterSpacing: -0.5);
-  static final TextStyle _label =
-      GoogleFonts.inter(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4);
+  static final TextStyle _display =
+      GoogleFonts.spaceGrotesk(height: 1.0, letterSpacing: -0.5);
+  static final TextStyle _label = GoogleFonts.inter(
+      fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.4);
   static final TextStyle _body = GoogleFonts.inter(fontWeight: FontWeight.w500);
 
   /// Big numbers & headings.
   static TextStyle display(double size,
-          {Color color = AppColors.textPrimary, FontWeight weight = FontWeight.w700}) =>
+          {Color color = AppColors.textPrimary,
+          FontWeight weight = FontWeight.w700}) =>
       _display.copyWith(fontSize: size, fontWeight: weight, color: color);
 
   /// Small caps-style labels ("LOOP 1", "EST. TIME").
-  static TextStyle label({Color color = AppColors.textSecondary}) => _label.copyWith(color: color);
+  static TextStyle label({Color color = AppColors.textSecondary}) =>
+      _label.copyWith(color: color);
 
-  static TextStyle body({Color color = AppColors.textPrimary, double size = 14}) =>
+  static TextStyle body(
+          {Color color = AppColors.textPrimary, double size = 14}) =>
       _body.copyWith(fontSize: size, color: color);
 }
 
@@ -58,8 +62,8 @@ ThemeData buildAppTheme() {
     ),
   );
   return base.copyWith(
-    textTheme: GoogleFonts.interTextTheme(base.textTheme)
-        .apply(bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary),
+    textTheme: GoogleFonts.interTextTheme(base.textTheme).apply(
+        bodyColor: AppColors.textPrimary, displayColor: AppColors.textPrimary),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.surfaceHigh,
@@ -72,7 +76,8 @@ ThemeData buildAppTheme() {
       inactiveTrackColor: AppColors.surfaceHigh,
       thumbColor: Colors.white,
       overlayColor: AppColors.lime.withValues(alpha: 0.15),
-      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 11, elevation: 6),
+      thumbShape:
+          const RoundSliderThumbShape(enabledThumbRadius: 11, elevation: 6),
       tickMarkShape: SliderTickMarkShape.noTickMark,
       showValueIndicator: ShowValueIndicator.never,
     ),

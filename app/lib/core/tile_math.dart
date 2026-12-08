@@ -10,7 +10,8 @@ class TileXY {
   final int y;
 
   @override
-  bool operator ==(Object other) => other is TileXY && other.z == z && other.x == x && other.y == y;
+  bool operator ==(Object other) =>
+      other is TileXY && other.z == z && other.x == x && other.y == y;
   @override
   int get hashCode => Object.hash(z, x, y);
   @override
@@ -42,7 +43,8 @@ List<TileXY> tilesAroundPath(List<GeoPoint> path,
     maxLon = math.max(maxLon, p.lon);
   }
   final dLat = paddingM / 111195.0;
-  final dLon = paddingM / (111195.0 * math.cos((minLat + maxLat) / 2 * math.pi / 180));
+  final dLon =
+      paddingM / (111195.0 * math.cos((minLat + maxLat) / 2 * math.pi / 180));
   minLat -= dLat;
   maxLat += dLat;
   minLon -= dLon;
@@ -51,7 +53,8 @@ List<TileXY> tilesAroundPath(List<GeoPoint> path,
   final out = <TileXY>[];
   for (final z in zooms) {
     final x0 = lonToTileX(minLon, z), x1 = lonToTileX(maxLon, z);
-    final y0 = latToTileY(maxLat, z), y1 = latToTileY(minLat, z); // north = smaller y
+    final y0 = latToTileY(maxLat, z),
+        y1 = latToTileY(minLat, z); // north = smaller y
     for (var x = x0; x <= x1; x++) {
       for (var y = y0; y <= y1; y++) {
         out.add(TileXY(z, x, y));
@@ -61,9 +64,15 @@ List<TileXY> tilesAroundPath(List<GeoPoint> path,
   return out;
 }
 
-String tileUrl(String template, TileXY t, {required List<String> subdomains, bool retina = false}) => template
-    .replaceAll('{s}', subdomains.isEmpty ? '' : subdomains[(t.x + t.y) % subdomains.length])
-    .replaceAll('{z}', '${t.z}')
-    .replaceAll('{x}', '${t.x}')
-    .replaceAll('{y}', '${t.y}')
-    .replaceAll('{r}', retina ? '@2x' : '');
+String tileUrl(String template, TileXY t,
+        {required List<String> subdomains, bool retina = false}) =>
+    template
+        .replaceAll(
+            '{s}',
+            subdomains.isEmpty
+                ? ''
+                : subdomains[(t.x + t.y) % subdomains.length])
+        .replaceAll('{z}', '${t.z}')
+        .replaceAll('{x}', '${t.x}')
+        .replaceAll('{y}', '${t.y}')
+        .replaceAll('{r}', retina ? '@2x' : '');

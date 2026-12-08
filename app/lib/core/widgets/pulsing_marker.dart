@@ -4,7 +4,8 @@ import '../theme.dart';
 
 /// Start point marker with radar-style pulsing rings.
 class PulsingMarker extends StatefulWidget {
-  const PulsingMarker({super.key, this.color = AppColors.lime, this.size = 80, this.icon});
+  const PulsingMarker(
+      {super.key, this.color = AppColors.lime, this.size = 80, this.icon});
 
   final Color color;
   final double size;
@@ -14,9 +15,11 @@ class PulsingMarker extends StatefulWidget {
   State<PulsingMarker> createState() => _PulsingMarkerState();
 }
 
-class _PulsingMarkerState extends State<PulsingMarker> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2000))..repeat();
+class _PulsingMarkerState extends State<PulsingMarker>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2000))
+    ..repeat();
 
   @override
   void dispose() {
@@ -38,9 +41,14 @@ class _PulsingMarkerState extends State<PulsingMarker> with SingleTickerProvider
               color: widget.color,
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 3),
-              boxShadow: [BoxShadow(color: widget.color.withValues(alpha: 0.6), blurRadius: 14)],
+              boxShadow: [
+                BoxShadow(
+                    color: widget.color.withValues(alpha: 0.6), blurRadius: 14)
+              ],
             ),
-            child: widget.icon == null ? null : Icon(widget.icon, size: 10, color: Colors.black),
+            child: widget.icon == null
+                ? null
+                : Icon(widget.icon, size: 10, color: Colors.black),
           ),
         ]),
       ),
@@ -55,7 +63,8 @@ class _PulsingMarkerState extends State<PulsingMarker> with SingleTickerProvider
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: widget.color.withValues(alpha: (1 - t) * 0.18),
-        border: Border.all(color: widget.color.withValues(alpha: (1 - t) * 0.7), width: 1.5),
+        border: Border.all(
+            color: widget.color.withValues(alpha: (1 - t) * 0.7), width: 1.5),
       ),
     );
   }

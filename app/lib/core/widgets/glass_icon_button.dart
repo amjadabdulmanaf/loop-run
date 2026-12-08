@@ -4,7 +4,13 @@ import 'package:flutter/services.dart';
 import '../theme.dart';
 
 class GlassIconButton extends StatelessWidget {
-  const GlassIconButton({super.key, this.icon, this.child, this.onTap, this.size = 46, this.tooltip});
+  const GlassIconButton(
+      {super.key,
+      this.icon,
+      this.child,
+      this.onTap,
+      this.size = 46,
+      this.tooltip});
 
   final IconData? icon;
   final Widget? child;
@@ -28,7 +34,9 @@ class GlassIconButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Center(child: child ?? Icon(icon, size: 20, color: AppColors.textPrimary)),
+          child: Center(
+              child:
+                  child ?? Icon(icon, size: 20, color: AppColors.textPrimary)),
         ),
       ),
     );

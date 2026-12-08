@@ -38,8 +38,10 @@ class RunTrackerScreen extends StatefulWidget {
   State<RunTrackerScreen> createState() => _RunTrackerScreenState();
 }
 
-class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProviderStateMixin {
-  late final RunSession _session = RunSession(mode: widget.mode, route: widget.route, targetM: widget.targetM);
+class _RunTrackerScreenState extends State<RunTrackerScreen>
+    with TickerProviderStateMixin {
+  late final RunSession _session = RunSession(
+      mode: widget.mode, route: widget.route, targetM: widget.targetM);
   final _map = MapController();
   late final _mover = MapAnimator(this, _map);
   StreamSubscription<RunEvent>? _eventsSub;
@@ -55,7 +57,8 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
     return (box != null && box.hasSize) ? box.size.height : fallback;
   }
 
-  double get _topInset => MediaQuery.paddingOf(context).top + 8 + _heightOf(_statsKey, 260) + 10;
+  double get _topInset =>
+      MediaQuery.paddingOf(context).top + 8 + _heightOf(_statsKey, 260) + 10;
   double get _bottomInset => _heightOf(_controlsKey, 150);
   bool _follow = true;
   bool _finishing = false;
@@ -66,11 +69,13 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
 
   // Map geometry cached between frames (the screen rebuilds every second).
   late final List<LatLng> _routeAll = [
-    for (final p in _session.engine.matcher?.points ?? const <GeoPoint>[]) LatLng(p.lat, p.lon)
+    for (final p in _session.engine.matcher?.points ?? const <GeoPoint>[])
+      LatLng(p.lat, p.lon)
   ];
   double _routeDoneM = -1;
   List<LatLng> _routeDone = const [];
-  final List<List<LatLng>> _trail = []; // one list per segment (split at manual pauses)
+  final List<List<LatLng>> _trail =
+      []; // one list per segment (split at manual pauses)
   int _trailCount = 0; // track points already copied into _trail
   int? _trailSegment;
 
@@ -99,10 +104,12 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
     if (pos != null && _follow && _mapReady) {
       final p = LatLng(pos.lat, pos.lon);
       if (_lastCentered == null) {
-        _mover.animateToVisible(p, 17, topInset: _topInset, bottomInset: _bottomInset);
+        _mover.animateToVisible(p, 17,
+            topInset: _topInset, bottomInset: _bottomInset);
       } else if (const Distance().distance(_lastCentered!, p) > 2) {
         _mover.animateTo(
-          _mover.centerShowing(p, _map.camera.zoom, topInset: _topInset, bottomInset: _bottomInset),
+          _mover.centerShowing(p, _map.camera.zoom,
+              topInset: _topInset, bottomInset: _bottomInset),
           _map.camera.zoom,
           duration: const Duration(milliseconds: 800),
           curve: Curves.easeOut,
@@ -123,7 +130,8 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
           if (mounted) setState(() => _lastSplit = null);
         });
       case ErrorEvent(:final message):
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -137,10 +145,15 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.surface,
           title: Text('Very short activity', style: AppText.display(22)),
-          content: Text('Less than 50 m recorded. Save it anyway?', style: AppText.body()),
+          content: Text('Less than 50 m recorded. Save it anyway?',
+              style: AppText.body()),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Discard')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Save')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Discard')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Save')),
           ],
         ),
       );
@@ -163,7 +176,8 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
     }
     Navigator.of(context).pushReplacement(PageRouteBuilder(
       transitionDuration: const Duration(milliseconds: 600),
-      pageBuilder: (_, __, ___) => RunSummaryScreen(activityId: id, celebrate: true),
+      pageBuilder: (_, __, ___) =>
+          RunSummaryScreen(activityId: id, celebrate: true),
       transitionsBuilder: (_, a, __, child) => FadeTransition(
         opacity: a,
         child: SlideTransition(
@@ -183,13 +197,19 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
     final done = s?.routeDoneM ?? 0;
     if (done != _routeDoneM) {
       _routeDoneM = done;
-      _routeDone = done > 1 ? [for (final p in m.slice(0, done)) LatLng(p.lat, p.lon)] : const [];
+      _routeDone = done > 1
+          ? [for (final p in m.slice(0, done)) LatLng(p.lat, p.lon)]
+          : const [];
     }
     final c = widget.routeColor;
     return [
-      Polyline(points: _routeAll, strokeWidth: 5, color: c.withValues(alpha: 0.28)),
+      Polyline(
+          points: _routeAll, strokeWidth: 5, color: c.withValues(alpha: 0.28)),
       if (_routeDone.isNotEmpty) ...[
-        Polyline(points: _routeDone, strokeWidth: 16, color: c.withValues(alpha: 0.18)),
+        Polyline(
+            points: _routeDone,
+            strokeWidth: 16,
+            color: c.withValues(alpha: 0.18)),
         Polyline(points: _routeDone, strokeWidth: 5, color: c),
       ],
     ];
@@ -209,11 +229,16 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
     final grew = pts.length != _trailCount;
     _trailCount = pts.length;
     if (grew && _trail.isNotEmpty) {
-      _trail.last = List.of(_trail.last); // new identity so the layer redraws it
+      _trail.last =
+          List.of(_trail.last); // new identity so the layer redraws it
     }
     return [
       for (final seg in _trail)
-        if (seg.length >= 2) Polyline(points: seg, strokeWidth: 3, color: Colors.white.withValues(alpha: 0.9)),
+        if (seg.length >= 2)
+          Polyline(
+              points: seg,
+              strokeWidth: 3,
+              color: Colors.white.withValues(alpha: 0.9)),
     ];
   }
 
@@ -231,7 +256,8 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
         if (!didPop) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(const SnackBar(content: Text('Pause, then hold the finish button to end.')));
+            ..showSnackBar(const SnackBar(
+                content: Text('Pause, then hold the finish button to end.')));
         }
       },
       child: Scaffold(
@@ -239,11 +265,14 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
           FlutterMap(
             mapController: _map,
             options: MapOptions(
-              initialCenter: widget.route?.first ?? const LatLng(20.5937, 78.9629),
+              initialCenter:
+                  widget.route?.first ?? const LatLng(20.5937, 78.9629),
               initialZoom: widget.route == null ? 4 : 16,
               backgroundColor: AppColors.bg,
-              backgroundGridOptions: null, // plain dark background instead of a grid while tiles load
-              interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+              backgroundGridOptions:
+                  null, // plain dark background instead of a grid while tiles load
+              interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               onMapReady: () => _mapReady = true,
               onPositionChanged: (_, hasGesture) {
                 if (hasGesture && _follow) {
@@ -261,7 +290,9 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
                     width: 80,
                     height: 80,
                     child: PulsingMarker(
-                      color: status == RunStatus.running ? AppColors.lime : AppColors.coral,
+                      color: status == RunStatus.running
+                          ? AppColors.lime
+                          : AppColors.coral,
                       size: 80,
                     ),
                   ),
@@ -269,7 +300,9 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
             ],
           ),
           const Positioned(
-            top: 0, left: 0, right: 0,
+            top: 0,
+            left: 0,
+            right: 0,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -293,11 +326,13 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
                       ? StatsPanel(snapshot: s, accent: widget.routeColor)
                           .animate()
                           .fadeIn(duration: 400.ms)
-                          .slideY(begin: -0.3, end: 0, curve: Curves.easeOutCubic)
+                          .slideY(
+                              begin: -0.3, end: 0, curve: Curves.easeOutCubic)
                       : _waitingCard(),
                 ),
                 const SizedBox(height: 10),
-                _OffRouteBanner(visible: s?.offRoute ?? false, meters: s?.offRouteM),
+                _OffRouteBanner(
+                    visible: s?.offRoute ?? false, meters: s?.offRouteM),
                 _SplitToast(split: _lastSplit),
               ]),
             ),
@@ -307,16 +342,22 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
             right: 16,
             bottom: 230 + MediaQuery.of(context).padding.bottom,
             child: GlassIconButton(
-              tooltip: _session.voiceOn ? 'Mute voice coach' : 'Unmute voice coach',
+              tooltip:
+                  _session.voiceOn ? 'Mute voice coach' : 'Unmute voice coach',
               onTap: () => _session.setVoice(!_session.voiceOn),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
-                transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                transitionBuilder: (c, a) =>
+                    ScaleTransition(scale: a, child: c),
                 child: Icon(
-                  _session.voiceOn ? Icons.record_voice_over_rounded : Icons.voice_over_off_rounded,
+                  _session.voiceOn
+                      ? Icons.record_voice_over_rounded
+                      : Icons.voice_over_off_rounded,
                   key: ValueKey(_session.voiceOn),
                   size: 20,
-                  color: _session.voiceOn ? AppColors.lime : AppColors.textSecondary,
+                  color: _session.voiceOn
+                      ? AppColors.lime
+                      : AppColors.textSecondary,
                 ),
               ),
             ),
@@ -360,14 +401,20 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
         border: Border.all(color: AppColors.border),
       ),
       child: Row(children: [
-        Icon(_startError == null ? Icons.satellite_alt_rounded : Icons.error_outline_rounded,
+        Icon(
+            _startError == null
+                ? Icons.satellite_alt_rounded
+                : Icons.error_outline_rounded,
             color: _startError == null ? AppColors.lime : AppColors.coral),
         const SizedBox(width: 12),
         Expanded(
-          child: Text(_startError ?? 'Getting a GPS fix…', style: AppText.body()),
+          child:
+              Text(_startError ?? 'Getting a GPS fix…', style: AppText.body()),
         ),
       ]),
-    ).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 1, end: 0.6, duration: 900.ms);
+    )
+        .animate(onPlay: (c) => c.repeat(reverse: true))
+        .fade(begin: 1, end: 0.6, duration: 900.ms);
   }
 
   Widget _controls(RunStatus status) {
@@ -378,34 +425,47 @@ class _RunTrackerScreenState extends State<RunTrackerScreen> with TickerProvider
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 350),
         switchInCurve: Curves.easeOutBack,
-        transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: a, child: c)),
+        transitionBuilder: (c, a) => FadeTransition(
+            opacity: a, child: ScaleTransition(scale: a, child: c)),
         child: paused
             ? Row(
                 key: const ValueKey('paused'),
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Column(mainAxisSize: MainAxisSize.min, children: [
-                    HoldToConfirmButton(icon: Icons.stop_rounded, onConfirmed: _finish),
+                    HoldToConfirmButton(
+                        icon: Icons.stop_rounded, onConfirmed: _finish),
                     const SizedBox(height: 8),
-                    Text('HOLD TO FINISH', style: AppText.label(color: AppColors.coral)),
+                    Text('HOLD TO FINISH',
+                        style: AppText.label(color: AppColors.coral)),
                   ]),
                   const SizedBox(width: 36),
                   Column(mainAxisSize: MainAxisSize.min, children: [
-                    _BigRoundButton(icon: Icons.play_arrow_rounded, onTap: _session.resume),
+                    _BigRoundButton(
+                        icon: Icons.play_arrow_rounded, onTap: _session.resume),
                     const SizedBox(height: 8),
                     Text('RESUME', style: AppText.label(color: AppColors.lime)),
                   ]),
                 ],
               )
-            : Column(key: const ValueKey('running'), mainAxisSize: MainAxisSize.min, children: [
-                _BigRoundButton(
-                  icon: Icons.pause_rounded,
-                  onTap: status == RunStatus.idle ? null : _session.pause,
-                ),
-                const SizedBox(height: 8),
-                Text(status == RunStatus.autoPaused ? 'AUTO-PAUSED · MOVE TO RESUME' : 'PAUSE',
-                    style: AppText.label(color: status == RunStatus.autoPaused ? AppColors.cyan : AppColors.textSecondary)),
-              ]),
+            : Column(
+                key: const ValueKey('running'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                    _BigRoundButton(
+                      icon: Icons.pause_rounded,
+                      onTap: status == RunStatus.idle ? null : _session.pause,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                        status == RunStatus.autoPaused
+                            ? 'AUTO-PAUSED · MOVE TO RESUME'
+                            : 'PAUSE',
+                        style: AppText.label(
+                            color: status == RunStatus.autoPaused
+                                ? AppColors.cyan
+                                : AppColors.textSecondary)),
+                  ]),
       ),
     );
   }
@@ -439,7 +499,12 @@ class _BigRoundButtonState extends State<_BigRoundButton> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: AppColors.accentGradient,
-            boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.45), blurRadius: 30, spreadRadius: 2)],
+            boxShadow: [
+              BoxShadow(
+                  color: AppColors.lime.withValues(alpha: 0.45),
+                  blurRadius: 30,
+                  spreadRadius: 2)
+            ],
           ),
           child: Icon(widget.icon, size: 44, color: Colors.black),
         ),
@@ -510,12 +575,17 @@ class _SplitToast extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: AppColors.accentGradient,
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.4), blurRadius: 20)],
+                boxShadow: [
+                  BoxShadow(
+                      color: AppColors.lime.withValues(alpha: 0.4),
+                      blurRadius: 20)
+                ],
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.flag_rounded, color: Colors.black, size: 18),
                 const SizedBox(width: 8),
-                Text('KM ${s.index}  ·  ${formatPace(s.duration.inSeconds.toDouble())}',
+                Text(
+                    'KM ${s.index}  ·  ${formatPace(s.duration.inSeconds.toDouble())}',
                     style: AppText.display(17, color: Colors.black)),
               ]),
             ),

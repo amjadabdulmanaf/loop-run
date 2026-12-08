@@ -8,7 +8,11 @@ import '../loop_models.dart';
 
 /// Big animated distance read-out + slider (0.5 km steps) + quick presets.
 class DistancePicker extends StatelessWidget {
-  const DistancePicker({super.key, required this.valueKm, required this.mode, required this.onChanged});
+  const DistancePicker(
+      {super.key,
+      required this.valueKm,
+      required this.mode,
+      required this.onChanged});
 
   final double valueKm;
   final TravelMode mode;
@@ -37,11 +41,14 @@ class DistancePicker extends StatelessWidget {
           tween: Tween(end: valueKm),
           duration: const Duration(milliseconds: 450),
           curve: Curves.easeOutCubic,
-          builder: (_, v, __) => Text(v.toStringAsFixed(1), style: AppText.display(68)),
+          builder: (_, v, __) =>
+              Text(v.toStringAsFixed(1), style: AppText.display(68)),
         ),
         Padding(
           padding: const EdgeInsets.only(left: 6, bottom: 8),
-          child: Text('km', style: AppText.display(22, color: AppColors.textSecondary, weight: FontWeight.w500)),
+          child: Text('km',
+              style: AppText.display(22,
+                  color: AppColors.textSecondary, weight: FontWeight.w500)),
         ),
         const Spacer(),
         Padding(
@@ -54,22 +61,31 @@ class DistancePicker extends StatelessWidget {
               transitionBuilder: (c, a) => FadeTransition(
                 opacity: a,
                 child: SlideTransition(
-                    position: Tween(begin: const Offset(0, 0.5), end: Offset.zero).animate(a), child: c),
+                    position:
+                        Tween(begin: const Offset(0, 0.5), end: Offset.zero)
+                            .animate(a),
+                    child: c),
               ),
               child: Text(formatDuration(est),
-                  key: ValueKey(est), style: AppText.display(22, color: AppColors.lime)),
+                  key: ValueKey(est),
+                  style: AppText.display(22, color: AppColors.lime)),
             ),
           ]),
         ),
       ]),
       const SizedBox(height: 6),
-      Slider(min: minKm, max: maxKm, value: valueKm.clamp(minKm, maxKm).toDouble(), onChanged: _set),
+      Slider(
+          min: minKm,
+          max: maxKm,
+          value: valueKm.clamp(minKm, maxKm).toDouble(),
+          onChanged: _set),
       Row(children: [
         for (final km in presets)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _PresetPill(km: km, selected: valueKm == km, onTap: () => _set(km)),
+              child: _PresetPill(
+                  km: km, selected: valueKm == km, onTap: () => _set(km)),
             ),
           ),
       ]),
@@ -78,7 +94,8 @@ class DistancePicker extends StatelessWidget {
 }
 
 class _PresetPill extends StatelessWidget {
-  const _PresetPill({required this.km, required this.selected, required this.onTap});
+  const _PresetPill(
+      {required this.km, required this.selected, required this.onTap});
 
   final double km;
   final bool selected;
@@ -95,12 +112,14 @@ class _PresetPill extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.lime : AppColors.surfaceHigh,
           borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: selected ? AppColors.lime : AppColors.border),
+          border:
+              Border.all(color: selected ? AppColors.lime : AppColors.border),
         ),
         alignment: Alignment.center,
         child: Text('${km.toStringAsFixed(0)}K',
             style: AppText.display(14,
-                color: selected ? Colors.black : AppColors.textPrimary, weight: FontWeight.w600)),
+                color: selected ? Colors.black : AppColors.textPrimary,
+                weight: FontWeight.w600)),
       ),
     );
   }

@@ -89,13 +89,15 @@ class RunSession extends ChangeNotifier {
         HapticFeedback.heavyImpact();
         final id = activityId;
         if (id != null) _db.insertSplit(id, s.index, s.duration.inSeconds);
-        voice.say(VoicePhrases.split(s, avgPaceSPerKm: engine.snapshot.avgPaceSPerKm));
+        voice.say(VoicePhrases.split(s,
+            avgPaceSPerKm: engine.snapshot.avgPaceSPerKm));
         _events.add(SplitEvent(s));
       }
       ..onOffRouteChanged = (off) {
         if (off) {
           HapticFeedback.heavyImpact();
-          Future.delayed(const Duration(milliseconds: 220), HapticFeedback.heavyImpact);
+          Future.delayed(
+              const Duration(milliseconds: 220), HapticFeedback.heavyImpact);
           voice.say(VoicePhrases.offRoute);
         } else {
           HapticFeedback.lightImpact();
@@ -122,9 +124,11 @@ class RunSession extends ChangeNotifier {
       if (!_disposed) notifyListeners();
     });
     engine.start();
-    voice.say(VoicePhrases.start(loopM: engine.matcher?.lengthM, run: mode == TravelMode.run));
+    voice.say(VoicePhrases.start(
+        loopM: engine.matcher?.lengthM, run: mode == TravelMode.run));
 
-    _gps = Geolocator.getPositionStream(locationSettings: _locationSettings()).listen(
+    _gps = Geolocator.getPositionStream(locationSettings: _locationSettings())
+        .listen(
       (pos) => engine.addFix(LocationFix(
         lat: pos.latitude,
         lon: pos.longitude,
@@ -226,7 +230,8 @@ class RunSession extends ChangeNotifier {
         ),
       );
     }
-    return const LocationSettings(accuracy: LocationAccuracy.best, distanceFilter: 0);
+    return const LocationSettings(
+        accuracy: LocationAccuracy.best, distanceFilter: 0);
   }
 
   @override

@@ -22,7 +22,8 @@ class LocationService {
       throw LocationException('Location permission denied.');
     }
     if (perm == LocationPermission.deniedForever) {
-      throw LocationException('Location permission permanently denied. Enable it in Settings.');
+      throw LocationException(
+          'Location permission permanently denied. Enable it in Settings.');
     }
   }
 
@@ -31,7 +32,8 @@ class LocationService {
   static Future<LatLng?> lastKnown() async {
     try {
       final perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
         return null;
       }
       final p = await Geolocator.getLastKnownPosition();

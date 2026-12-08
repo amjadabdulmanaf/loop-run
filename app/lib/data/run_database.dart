@@ -42,13 +42,18 @@ class ActivityRecord {
   bool get sentToStrava => sentToStravaAt != null;
   final List<List<double>> route; // planned loop [[lat, lon]]
 
-  double? get avgPaceSPerKm => distanceM >= 50 ? movingS / (distanceM / 1000) : null;
+  double? get avgPaceSPerKm =>
+      distanceM >= 50 ? movingS / (distanceM / 1000) : null;
   bool get interrupted => status != 'done';
 
-  factory ActivityRecord.fromRow(Map<String, Object?> r, {bool withRoute = false}) => ActivityRecord(
+  factory ActivityRecord.fromRow(Map<String, Object?> r,
+          {bool withRoute = false}) =>
+      ActivityRecord(
         id: r['id'] as int,
         startedAt: DateTime.fromMillisecondsSinceEpoch(r['started_at'] as int),
-        endedAt: r['ended_at'] == null ? null : DateTime.fromMillisecondsSinceEpoch(r['ended_at'] as int),
+        endedAt: r['ended_at'] == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(r['ended_at'] as int),
         mode: r['mode'] as String,
         status: r['status'] as String,
         distanceM: (r['distance_m'] as num).toDouble(),
@@ -62,7 +67,8 @@ class ActivityRecord {
             : DateTime.fromMillisecondsSinceEpoch(r['strava_sent_at'] as int),
         route: withRoute && r['route_json'] != null
             ? (jsonDecode(r['route_json'] as String) as List)
-                .map((e) => (e as List).map((v) => (v as num).toDouble()).toList())
+                .map((e) =>
+                    (e as List).map((v) => (v as num).toDouble()).toList())
                 .toList()
             : const [],
       );
@@ -133,7 +139,8 @@ class RunDatabase {
         onUpgrade: (db, oldVersion, _) async {
           if (oldVersion < 2) await _createSavedRoutes(db);
           if (oldVersion < 4) {
-            await db.execute('ALTER TABLE activities ADD COLUMN strava_sent_at INTEGER');
+            await db.execute(
+                'ALTER TABLE activities ADD COLUMN strava_sent_at INTEGER');
           }
         },
         onCreate: (db, _) async {
@@ -167,7 +174,8 @@ class RunDatabase {
               speed REAL,
               segment INTEGER NOT NULL
             )''');
-          await db.execute('CREATE INDEX idx_points_activity ON track_points(activity_id, t)');
+          await db.execute(
+              'CREATE INDEX idx_points_activity ON track_points(activity_id, t)');
           await db.execute('''
             CREATE TABLE splits(
               activity_id INTEGER NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
@@ -192,7 +200,11 @@ class RunDatabase {
       )''');
   }
 
-  Future<int> saveRoute({required String name, required TravelMode mode, required LatLng start, required LoopOption option}) async {
+  Future<int> saveRoute(
+      {required String name,
+      required TravelMode mode,
+      required LatLng start,
+      required LoopOption option}) async {
     final db = await _database;
     return db.insert(
       'saved_routes',
@@ -217,10 +229,13 @@ class RunDatabase {
         SavedRoute(
           id: r['id'] as int,
           name: r['name'] as String,
-          createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int),
+          createdAt:
+              DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int),
           mode: r['mode'] == 'walk' ? TravelMode.walk : TravelMode.run,
-          start: LatLng((r['start_lat'] as num).toDouble(), (r['start_lon'] as num).toDouble()),
-          option: LoopOption.fromJson(jsonDecode(r['option_json'] as String) as Map<String, dynamic>),
+          start: LatLng((r['start_lat'] as num).toDouble(),
+              (r['start_lon'] as num).toDouble()),
+          option: LoopOption.fromJson(
+              jsonDecode(r['option_json'] as String) as Map<String, dynamic>),
           key: r['route_key'] as String,
         )
     ];
@@ -250,7 +265,11 @@ class RunDatabase {
   }
 
   Future<void> insertPoint(int activityId,
-      {required DateTime t, required double lat, required double lon, double? alt, required int segment}) async {
+      {required DateTime t,
+      required double lat,
+      required double lon,
+      double? alt,
+      required int segment}) async {
     final db = await _database;
     await db.insert('track_points', {
       'activity_id': activityId,
@@ -264,7 +283,8 @@ class RunDatabase {
 
   Future<void> insertSplit(int activityId, int km, int durationS) async {
     final db = await _database;
-    await db.insert('splits', {'activity_id': activityId, 'km': km, 'duration_s': durationS},
+    await db.insert('splits',
+        {'activity_id': activityId, 'km': km, 'duration_s': durationS},
         conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
@@ -296,8 +316,18 @@ class RunDatabase {
     final db = await _database;
     final rows = await db.query('activities',
         columns: [
-          'id', 'started_at', 'ended_at', 'mode', 'status', 'distance_m', 'moving_s',
-          'elapsed_s', 'target_m', 'route_distance_m', 'progress', 'strava_sent_at'
+          'id',
+          'started_at',
+          'ended_at',
+          'mode',
+          'status',
+          'distance_m',
+          'moving_s',
+          'elapsed_s',
+          'target_m',
+          'route_distance_m',
+          'progress',
+          'strava_sent_at'
         ],
         orderBy: 'started_at DESC');
     return rows.map(ActivityRecord.fromRow).toList();
@@ -312,8 +342,8 @@ class RunDatabase {
         where: 'activity_id = ?',
         whereArgs: [id],
         orderBy: 't');
-    final splits =
-        await db.query('splits', where: 'activity_id = ?', whereArgs: [id], orderBy: 'km');
+    final splits = await db.query('splits',
+        where: 'activity_id = ?', whereArgs: [id], orderBy: 'km');
     return ActivityDetail(
       ActivityRecord.fromRow(rows.first, withRoute: true),
       [
@@ -326,13 +356,17 @@ class RunDatabase {
             r['segment'] as int,
           )
       ],
-      [for (final r in splits) StoredSplit(r['km'] as int, r['duration_s'] as int)],
+      [
+        for (final r in splits)
+          StoredSplit(r['km'] as int, r['duration_s'] as int)
+      ],
     );
   }
 
   Future<void> markSentToStrava(int id) async {
     final db = await _database;
-    await db.update('activities', {'strava_sent_at': DateTime.now().millisecondsSinceEpoch},
+    await db.update(
+        'activities', {'strava_sent_at': DateTime.now().millisecondsSinceEpoch},
         where: 'id = ?', whereArgs: [id]);
   }
 

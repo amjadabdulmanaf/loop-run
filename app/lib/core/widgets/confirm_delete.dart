@@ -11,12 +11,17 @@ Future<bool> confirmDeleteActivity(BuildContext context) async {
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.surface,
           title: Text('Delete activity?', style: AppText.display(22)),
-          content: Text('Its route, stats and splits will be removed. This can\'t be undone.',
+          content: Text(
+              'Its route, stats and splits will be removed. This can\'t be undone.',
               style: AppText.body()),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel')),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: AppColors.coral, foregroundColor: Colors.black),
+              style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.coral,
+                  foregroundColor: Colors.black),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Delete'),
             ),

@@ -31,7 +31,8 @@ class _GradientActionButtonState extends State<GradientActionButton> {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = AppText.display(17, color: Colors.black, weight: FontWeight.w700);
+    final textStyle =
+        AppText.display(17, color: Colors.black, weight: FontWeight.w700);
     Widget body = AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       height: 58,
@@ -40,7 +41,8 @@ class _GradientActionButtonState extends State<GradientActionButton> {
         borderRadius: BorderRadius.circular(29),
         boxShadow: [
           BoxShadow(
-            color: AppColors.lime.withValues(alpha: widget.loading ? 0.12 : 0.35),
+            color:
+                AppColors.lime.withValues(alpha: widget.loading ? 0.12 : 0.35),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -52,29 +54,36 @@ class _GradientActionButtonState extends State<GradientActionButton> {
           transitionBuilder: (child, a) => FadeTransition(
             opacity: a,
             child: SlideTransition(
-              position: Tween(begin: const Offset(0, 0.4), end: Offset.zero).animate(a),
+              position: Tween(begin: const Offset(0, 0.4), end: Offset.zero)
+                  .animate(a),
               child: child,
             ),
           ),
           child: widget.loading
-              ? Row(key: const ValueKey('loading'), mainAxisSize: MainAxisSize.min, children: [
-                  const AnimatedLoopLogo(size: 30, repeat: true, color: Colors.black),
-                  const SizedBox(width: 12),
-                  Text(widget.loadingLabel, style: textStyle),
-                ])
-              : Row(key: ValueKey(widget.label), mainAxisSize: MainAxisSize.min, children: [
-                  Icon(widget.icon, color: Colors.black),
-                  const SizedBox(width: 8),
-                  Text(widget.label, style: textStyle),
-                ]),
+              ? Row(
+                  key: const ValueKey('loading'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                      const AnimatedLoopLogo(
+                          size: 30, repeat: true, color: Colors.black),
+                      const SizedBox(width: 12),
+                      Text(widget.loadingLabel, style: textStyle),
+                    ])
+              : Row(
+                  key: ValueKey(widget.label),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                      Icon(widget.icon, color: Colors.black),
+                      const SizedBox(width: 8),
+                      Text(widget.label, style: textStyle),
+                    ]),
         ),
       ),
     );
 
     if (widget.loading) {
-      body = body
-          .animate(onPlay: (c) => c.repeat())
-          .shimmer(duration: 1400.ms, color: Colors.white.withValues(alpha: 0.55));
+      body = body.animate(onPlay: (c) => c.repeat()).shimmer(
+          duration: 1400.ms, color: Colors.white.withValues(alpha: 0.55));
     }
 
     return GestureDetector(
