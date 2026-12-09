@@ -48,7 +48,9 @@ class RouteArt {
     if (!hideStart) return RouteArt(track: segments, planned: planned);
     return RouteArt(
       track: _trim(segments, _privacyCut(_length(segments))),
-      planned: _trim([planned], _privacyCut(_length([planned]))).expand((s) => s).toList(),
+      planned: _trim([planned], _privacyCut(_length([planned])))
+          .expand((s) => s)
+          .toList(),
     );
   }
 
@@ -93,7 +95,11 @@ class RouteArt {
 
 /// Draws [RouteArt] fitted into the canvas: faint planned loop, glowing track.
 class RouteArtPainter extends CustomPainter {
-  RouteArtPainter({required this.art, required this.accent, required this.accent2, required this.showEnds});
+  RouteArtPainter(
+      {required this.art,
+      required this.accent,
+      required this.accent2,
+      required this.showEnds});
 
   final RouteArt art;
   final Color accent;
@@ -113,9 +119,11 @@ class RouteArtPainter extends CustomPainter {
     }
     final w = math.max(maxX - minX, 1.0), h = math.max(maxY - minY, 1.0);
     final pad = size.shortestSide * 0.08;
-    final scale = math.min((size.width - 2 * pad) / w, (size.height - 2 * pad) / h);
+    final scale =
+        math.min((size.width - 2 * pad) / w, (size.height - 2 * pad) / h);
     final dx = (size.width - w * scale) / 2, dy = (size.height - h * scale) / 2;
-    Offset map(Offset p) => Offset(dx + (p.dx - minX) * scale, dy + (p.dy - minY) * scale);
+    Offset map(Offset p) =>
+        Offset(dx + (p.dx - minX) * scale, dy + (p.dy - minY) * scale);
 
     Path path(List<Offset> pts) {
       final pa = Path()..moveTo(map(pts.first).dx, map(pts.first).dy);
@@ -135,10 +143,14 @@ class RouteArtPainter extends CustomPainter {
     final unit = size.shortestSide / 100; // stroke widths scale with the poster
 
     if (art.planned.length >= 2) {
-      canvas.drawPath(path(art.planned), line(unit * 0.9)..color = const Color(0x33FFFFFF));
+      canvas.drawPath(
+          path(art.planned), line(unit * 0.9)..color = const Color(0x33FFFFFF));
     }
 
-    final segs = [for (final s in art.track) if (s.length >= 2) path(s)];
+    final segs = [
+      for (final s in art.track)
+        if (s.length >= 2) path(s)
+    ];
     final shader = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -157,13 +169,18 @@ class RouteArtPainter extends CustomPainter {
 
     if (showEnds && art.track.isNotEmpty && art.track.first.isNotEmpty) {
       final start = map(art.track.first.first);
-      canvas.drawCircle(start, unit * 2.4, Paint()..color = accent.withValues(alpha: 0.3));
-      canvas.drawCircle(start, unit * 1.5, Paint()..color = const Color(0xFFFFFFFF));
+      canvas.drawCircle(
+          start, unit * 2.4, Paint()..color = accent.withValues(alpha: 0.3));
+      canvas.drawCircle(
+          start, unit * 1.5, Paint()..color = const Color(0xFFFFFFFF));
       canvas.drawCircle(start, unit * 0.8, Paint()..color = accent);
     }
   }
 
   @override
   bool shouldRepaint(covariant RouteArtPainter old) =>
-      old.art != art || old.accent != accent || old.accent2 != accent2 || old.showEnds != showEnds;
+      old.art != art ||
+      old.accent != accent ||
+      old.accent2 != accent2 ||
+      old.showEnds != showEnds;
 }

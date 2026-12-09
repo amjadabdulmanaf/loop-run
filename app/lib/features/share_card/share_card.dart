@@ -88,7 +88,8 @@ class ShareCard extends StatelessWidget {
       const SizedBox(height: 18),
       Text(activityTitle(_a), style: AppText.display(30)),
       const SizedBox(height: 6),
-      Text(formatDateTime(_a.startedAt), style: AppText.body(color: AppColors.textSecondary, size: 12)),
+      Text(formatDateTime(_a.startedAt),
+          style: AppText.body(color: AppColors.textSecondary, size: 12)),
       Expanded(child: _artwork()),
       if (_loopDone) ...[_badge(), const SizedBox(height: 12)],
       _bigDistance(64),
@@ -109,21 +110,29 @@ class ShareCard extends StatelessWidget {
       Expanded(child: _artwork()),
       Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(activityTitle(_a), style: AppText.display(17)),
-            const SizedBox(height: 6),
-            _bigDistance(46),
-          ]),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(activityTitle(_a), style: AppText.display(17)),
+                const SizedBox(height: 6),
+                _bigDistance(46),
+              ]),
         ),
         const SizedBox(width: 12),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-          for (final s in _stats()) ...[
-            Text(s.$1, style: AppText.label().copyWith(fontSize: 8.5, letterSpacing: 1.1)),
-            const SizedBox(height: 2),
-            Text(s.$2, style: AppText.display(16, weight: FontWeight.w600)),
-            const SizedBox(height: 7),
-          ],
-        ]),
+        Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final s in _stats()) ...[
+                Text(s.$1,
+                    style: AppText.label()
+                        .copyWith(fontSize: 8.5, letterSpacing: 1.1)),
+                const SizedBox(height: 2),
+                Text(s.$2, style: AppText.display(16, weight: FontWeight.w600)),
+                const SizedBox(height: 7),
+              ],
+            ]),
       ]),
     ]);
   }
@@ -157,21 +166,33 @@ class ShareCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: CustomPaint(
         size: Size.infinite,
-        painter: RouteArtPainter(art: art, accent: accent.from, accent2: accent.to, showEnds: !hideStart),
+        painter: RouteArtPainter(
+            art: art,
+            accent: accent.from,
+            accent2: accent.to,
+            showEnds: !hideStart),
       ),
     );
   }
 
   Widget _bigDistance(double size) {
     final km = _a.distanceM / 1000;
-    return Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-      ShaderMask(
-        shaderCallback: (r) => LinearGradient(colors: [accent.from, accent.to]).createShader(r),
-        child: Text(km.toStringAsFixed(2), style: AppText.display(size, color: Colors.white)),
-      ),
-      const SizedBox(width: 6),
-      Text('km', style: AppText.display(size * 0.36, color: AppColors.textSecondary, weight: FontWeight.w500)),
-    ]);
+    return Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          ShaderMask(
+            shaderCallback: (r) =>
+                LinearGradient(colors: [accent.from, accent.to])
+                    .createShader(r),
+            child: Text(km.toStringAsFixed(2),
+                style: AppText.display(size, color: Colors.white)),
+          ),
+          const SizedBox(width: 6),
+          Text('km',
+              style: AppText.display(size * 0.36,
+                  color: AppColors.textSecondary, weight: FontWeight.w500)),
+        ]);
   }
 
   List<(String, String)> _stats() {
@@ -190,7 +211,8 @@ class ShareCard extends StatelessWidget {
     return Row(children: [
       for (final s in _stats())
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.$1, style: AppText.label().copyWith(fontSize: 9.5)),
             const SizedBox(height: 4),
             Text(s.$2, style: AppText.display(20, weight: FontWeight.w600)),
@@ -201,7 +223,9 @@ class ShareCard extends StatelessWidget {
 
   /// One bar per km, taller = faster; the fastest km uses the accent colour.
   Widget _splitBars() {
-    final splits = detail.splits.length > 21 ? detail.splits.sublist(0, 21) : detail.splits;
+    final splits = detail.splits.length > 21
+        ? detail.splits.sublist(0, 21)
+        : detail.splits;
     final times = [for (final s in splits) s.durationS];
     final fastest = times.reduce(math.min), slowest = times.reduce(math.max);
     return SizedBox(
@@ -212,13 +236,17 @@ class ShareCard extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: FractionallySizedBox(
-                heightFactor:
-                    slowest == fastest ? 0.8 : 0.35 + 0.65 * (slowest - s.durationS) / (slowest - fastest),
+                heightFactor: slowest == fastest
+                    ? 0.8
+                    : 0.35 +
+                        0.65 * (slowest - s.durationS) / (slowest - fastest),
                 alignment: Alignment.bottomCenter,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(3),
-                    color: s.durationS == fastest ? accent.from : Colors.white.withValues(alpha: 0.18),
+                    color: s.durationS == fastest
+                        ? accent.from
+                        : Colors.white.withValues(alpha: 0.18),
                   ),
                 ),
               ),
@@ -235,7 +263,8 @@ class ShareCard extends StatelessWidget {
         color: accent.from.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text('LOOP COMPLETE ✓', style: AppText.label(color: accent.from).copyWith(fontSize: 9.5)),
+      child: Text('LOOP COMPLETE ✓',
+          style: AppText.label(color: accent.from).copyWith(fontSize: 9.5)),
     );
   }
 
@@ -245,7 +274,8 @@ class ShareCard extends StatelessWidget {
         child: Text('Planned & tracked with LoopRun',
             style: AppText.body(color: AppColors.textSecondary, size: 10.5)),
       ),
-      Text('loop · run · repeat', style: AppText.label(color: accent.from).copyWith(fontSize: 8.5)),
+      Text('loop · run · repeat',
+          style: AppText.label(color: accent.from).copyWith(fontSize: 8.5)),
     ]);
   }
 }
