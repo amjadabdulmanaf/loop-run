@@ -26,7 +26,8 @@ class _LoopMarkPainter extends CustomPainter {
     final stroke = size.height * 0.19;
     final r = size.height / 2 - stroke / 2;
     final track = RRect.fromRectAndRadius(
-      Rect.fromLTWH(stroke / 2, stroke / 2, size.width - stroke, size.height - stroke),
+      Rect.fromLTWH(
+          stroke / 2, stroke / 2, size.width - stroke, size.height - stroke),
       Radius.circular(r),
     );
     canvas.drawRRect(
