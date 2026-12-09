@@ -21,7 +21,8 @@ ActivityDetail _walk(double meters) {
     ),
     [
       for (var m = 0.0; m <= meters; m += 10)
-        StoredPoint(t0.add(Duration(seconds: m ~/ 1)), 12.97 + m / 110540, 77.59, null, 0),
+        StoredPoint(t0.add(Duration(seconds: m ~/ 1)), 12.97 + m / 110540,
+            77.59, null, 0),
     ],
     const [],
   );

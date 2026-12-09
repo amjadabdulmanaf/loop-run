@@ -46,7 +46,8 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
   ShareAccent _accent = ShareAccent.all.first;
   bool _hideStart = true; // private by default: loops usually start at home
   bool _busy = false;
-  late RouteArt _art = RouteArt.fromActivity(widget.detail, hideStart: _hideStart);
+  late RouteArt _art =
+      RouteArt.fromActivity(widget.detail, hideStart: _hideStart);
 
   void _setHideStart(bool v) {
     HapticFeedback.selectionClick();
@@ -58,7 +59,8 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
 
   /// Renders the poster at 3x (1080 px wide) as PNG bytes.
   Future<Uint8List> _render() async {
-    final boundary = _posterKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final boundary =
+        _posterKey.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await boundary.toImage(pixelRatio: 3);
     try {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -85,13 +87,16 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
   Future<void> _share() => _run((png) {
         final a = widget.detail.activity;
         return Downloads.shareImage(_fileName, png,
-            text: 'My ${formatDistance(a.distanceM)} ${a.mode == 'walk' ? 'walk' : 'run'} with LoopRun');
+            text:
+                'My ${formatDistance(a.distanceM)} ${a.mode == 'walk' ? 'walk' : 'run'} with LoopRun');
       });
 
   Future<void> _save() => _run((png) async {
         final path = await Downloads.saveImage(_fileName, png);
         HapticFeedback.mediumImpact();
-        _toast(path != null ? 'Saved to $path' : 'Could not save here, use Share instead.');
+        _toast(path != null
+            ? 'Saved to $path'
+            : 'Could not save here, use Share instead.');
       });
 
   void _toast(String msg) {
@@ -111,7 +116,9 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(children: [
-              GlassIconButton(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).pop()),
+              GlassIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  onTap: () => Navigator.of(context).pop()),
               const SizedBox(width: 12),
               Text('Share image', style: AppText.display(22)),
             ]),
@@ -130,7 +137,11 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18),
-                        boxShadow: [BoxShadow(color: _accent.from.withValues(alpha: 0.18), blurRadius: 40)],
+                        boxShadow: [
+                          BoxShadow(
+                              color: _accent.from.withValues(alpha: 0.18),
+                              blurRadius: 40)
+                        ],
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(18),
@@ -161,7 +172,8 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                 tooltip: 'Save to Photos',
                 size: 58,
                 onTap: _busy ? null : _save,
-                child: const Icon(Icons.download_rounded, color: AppColors.textPrimary),
+                child: const Icon(Icons.download_rounded,
+                    color: AppColors.textPrimary),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -174,7 +186,10 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                 ),
               ),
             ]),
-          ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.4, end: 0, curve: Curves.easeOutCubic),
+          )
+              .animate()
+              .fadeIn(delay: 200.ms)
+              .slideY(begin: 0.4, end: 0, curve: Curves.easeOutCubic),
         ]),
       ),
     );
@@ -188,7 +203,9 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
           for (final f in ShareFormat.values) ...[
             _chip(
               label: f.label,
-              icon: f == ShareFormat.story ? Icons.crop_portrait_rounded : Icons.crop_square_rounded,
+              icon: f == ShareFormat.story
+                  ? Icons.crop_portrait_rounded
+                  : Icons.crop_square_rounded,
               selected: f == _format,
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -216,7 +233,9 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(colors: [a.from, a.to]),
-                  border: Border.all(color: a == _accent ? Colors.white : Colors.transparent, width: 2.5),
+                  border: Border.all(
+                      color: a == _accent ? Colors.white : Colors.transparent,
+                      width: 2.5),
                 ),
               ),
             ),
@@ -227,7 +246,8 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
           dense: true,
           activeThumbColor: AppColors.lime,
           title: Text('Hide start area', style: AppText.body(size: 15)),
-          subtitle: Text('Trims the first and last 200 m so your home stays private',
+          subtitle: Text(
+              'Trims the first and last 200 m so your home stays private',
               style: AppText.body(color: AppColors.textSecondary, size: 12)),
           value: _hideStart,
           onChanged: _setHideStart,
@@ -236,7 +256,11 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
     );
   }
 
-  Widget _chip({required String label, required IconData icon, required bool selected, required VoidCallback onTap}) {
+  Widget _chip(
+      {required String label,
+      required IconData icon,
+      required bool selected,
+      required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -245,12 +269,17 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
         decoration: BoxDecoration(
           color: selected ? AppColors.lime : AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: selected ? AppColors.lime : AppColors.border),
+          border:
+              Border.all(color: selected ? AppColors.lime : AppColors.border),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 16, color: selected ? Colors.black : AppColors.textPrimary),
+          Icon(icon,
+              size: 16, color: selected ? Colors.black : AppColors.textPrimary),
           const SizedBox(width: 6),
-          Text(label, style: AppText.body(size: 13, color: selected ? Colors.black : AppColors.textPrimary)),
+          Text(label,
+              style: AppText.body(
+                  size: 13,
+                  color: selected ? Colors.black : AppColors.textPrimary)),
         ]),
       ),
     );

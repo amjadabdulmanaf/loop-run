@@ -27,7 +27,8 @@ double elevationGainM(List<StoredPoint> pts) {
   if (alts.length < 5) return 0;
   final smooth = <double>[];
   for (var i = 0; i < alts.length; i++) {
-    final lo = (i - 2).clamp(0, alts.length - 1).toInt(), hi = (i + 2).clamp(0, alts.length - 1).toInt();
+    final lo = (i - 2).clamp(0, alts.length - 1).toInt(),
+        hi = (i + 2).clamp(0, alts.length - 1).toInt();
     var sum = 0.0;
     for (var j = lo; j <= hi; j++) {
       sum += alts[j];

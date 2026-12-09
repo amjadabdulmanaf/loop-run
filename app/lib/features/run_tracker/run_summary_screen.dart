@@ -546,7 +546,8 @@ class _ShareImageButton extends StatelessWidget {
         side: BorderSide(color: AppColors.lime.withValues(alpha: 0.55)),
       ),
       child: InkWell(
-        customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+        customBorder:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
         onTap: () {
           HapticFeedback.lightImpact();
           onTap();
@@ -554,10 +555,12 @@ class _ShareImageButton extends StatelessWidget {
         child: SizedBox(
           height: 50,
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.auto_awesome_rounded, size: 20, color: AppColors.lime),
+            const Icon(Icons.auto_awesome_rounded,
+                size: 20, color: AppColors.lime),
             const SizedBox(width: 10),
             Text('Share image',
-                style: AppText.display(16, color: AppColors.lime, weight: FontWeight.w600)),
+                style: AppText.display(16,
+                    color: AppColors.lime, weight: FontWeight.w600)),
           ]),
         ),
       ),

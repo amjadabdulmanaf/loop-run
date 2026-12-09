@@ -39,14 +39,16 @@ class Downloads {
   static Future<String?> saveImage(String name, Uint8List png) async {
     if (!Platform.isAndroid) return null;
     try {
-      return await _channel.invokeMethod<String>('saveImage', {'name': name, 'bytes': png});
+      return await _channel
+          .invokeMethod<String>('saveImage', {'name': name, 'bytes': png});
     } catch (_) {
       return null;
     }
   }
 
   /// Opens the share sheet (Instagram, WhatsApp, …) with a PNG.
-  static Future<void> shareImage(String name, Uint8List png, {String? text}) async {
+  static Future<void> shareImage(String name, Uint8List png,
+      {String? text}) async {
     final file = File(p.join((await getTemporaryDirectory()).path, name));
     await file.writeAsBytes(png);
     await SharePlus.instance.share(ShareParams(
