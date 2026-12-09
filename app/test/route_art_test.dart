@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:looprun/data/run_database.dart';
 import 'package:looprun/features/share_card/route_art.dart';
