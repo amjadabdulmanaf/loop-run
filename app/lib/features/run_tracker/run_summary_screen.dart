@@ -324,9 +324,15 @@ class _RunSummaryScreenState extends State<RunSummaryScreen>
             child: _FlexLoopButton(onTap: () => openShareCard(context, d))
                 .animate()
                 .fadeIn(delay: 900.ms, duration: 400.ms)
-                .slideX(begin: 0.4, end: 0, delay: 900.ms, curve: Curves.easeOutBack)
+                .slideX(
+                    begin: 0.4,
+                    end: 0,
+                    delay: 900.ms,
+                    curve: Curves.easeOutBack)
                 .then(delay: 250.ms)
-                .shimmer(duration: 1300.ms, color: Colors.white.withValues(alpha: 0.7)),
+                .shimmer(
+                    duration: 1300.ms,
+                    color: Colors.white.withValues(alpha: 0.7)),
           ),
       ]),
     );
@@ -571,15 +577,24 @@ class _FlexLoopButtonState extends State<_FlexLoopButton> {
               gradient: AppColors.accentGradient,
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
-                BoxShadow(color: AppColors.lime.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6)),
+                BoxShadow(
+                    color: AppColors.lime.withValues(alpha: 0.35),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6)),
               ],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const SizedBox(width: 24, height: 16, child: CustomPaint(painter: _MiniLoopMark())),
+              const SizedBox(
+                  width: 24,
+                  height: 16,
+                  child: CustomPaint(painter: _MiniLoopMark())),
               const SizedBox(width: 8),
-              Text('Flex this loop', style: AppText.display(15, color: Colors.black, weight: FontWeight.w600)),
+              Text('Flex this loop',
+                  style: AppText.display(15,
+                      color: Colors.black, weight: FontWeight.w600)),
               const SizedBox(width: 6),
-              const Icon(Icons.north_east_rounded, size: 17, color: Colors.black),
+              const Icon(Icons.north_east_rounded,
+                  size: 17, color: Colors.black),
             ]),
           ),
         ),
@@ -597,7 +612,8 @@ class _MiniLoopMark extends CustomPainter {
     const stroke = 3.0;
     final r = size.height / 2 - stroke / 2;
     final track = RRect.fromRectAndRadius(
-      Rect.fromLTWH(stroke / 2, stroke / 2, size.width - stroke, size.height - stroke),
+      Rect.fromLTWH(
+          stroke / 2, stroke / 2, size.width - stroke, size.height - stroke),
       Radius.circular(r),
     );
     canvas.drawRRect(
