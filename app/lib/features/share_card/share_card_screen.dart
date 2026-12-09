@@ -12,6 +12,7 @@ import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/gradient_action_button.dart';
 import '../../data/run_database.dart';
 import '../run_tracker/activity_gpx.dart';
+import 'loop_mark.dart';
 import 'route_art.dart';
 import 'share_card.dart';
 
@@ -30,7 +31,7 @@ Future<void> openShareCard(BuildContext context, ActivityDetail detail) {
   ));
 }
 
-/// Preview + options for the share poster, then share or save it as a PNG.
+/// "Flex this loop": preview + options for the share poster, then share or save it as a PNG.
 class ShareCardScreen extends StatefulWidget {
   const ShareCardScreen({super.key, required this.detail});
 
@@ -78,7 +79,7 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
     try {
       await action(await _render());
     } catch (e) {
-      _toast('Could not create the image: $e');
+      _toast('Could not create your poster: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -88,7 +89,7 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
         final a = widget.detail.activity;
         return Downloads.shareImage(_fileName, png,
             text:
-                'My ${formatDistance(a.distanceM)} ${a.mode == 'walk' ? 'walk' : 'run'} with LoopRun');
+                'Flexing my ${formatDistance(a.distanceM)} ${a.mode == 'walk' ? 'walk' : 'run'} loop · made with LoopRun');
       });
 
   Future<void> _save() => _run((png) async {
@@ -120,7 +121,9 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
                   icon: Icons.arrow_back_rounded,
                   onTap: () => Navigator.of(context).pop()),
               const SizedBox(width: 12),
-              Text('Share image', style: AppText.display(22)),
+              const LoopMark(color: AppColors.lime, width: 30),
+              const SizedBox(width: 10),
+              Text('Flex this loop', style: AppText.display(22)),
             ]),
           ),
           const SizedBox(height: 14),
@@ -178,10 +181,10 @@ class _ShareCardScreenState extends State<ShareCardScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: GradientActionButton(
-                  label: 'Share',
-                  icon: Icons.ios_share_rounded,
+                  label: 'Flex it',
+                  icon: Icons.north_east_rounded,
                   loading: _busy,
-                  loadingLabel: 'Creating…',
+                  loadingLabel: 'Getting it ready…',
                   onPressed: _share,
                 ),
               ),

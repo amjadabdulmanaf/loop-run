@@ -13,6 +13,7 @@ import '../../core/widgets/confirm_delete.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/gradient_action_button.dart';
 import '../../data/run_database.dart';
+import '../share_card/loop_mark.dart';
 import '../share_card/share_card_screen.dart';
 import '../strava/strava_widgets.dart';
 import 'activity_gpx.dart';
@@ -558,7 +559,7 @@ class _FlexLoopButtonState extends State<_FlexLoopButton> {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Share image of this loop',
+      label: 'Flex this loop: share it as an image',
       child: GestureDetector(
         onTapDown: (_) => setState(() => _pressed = true),
         onTapUp: (_) => setState(() => _pressed = false),
@@ -584,10 +585,7 @@ class _FlexLoopButtonState extends State<_FlexLoopButton> {
               ],
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const SizedBox(
-                  width: 24,
-                  height: 16,
-                  child: CustomPaint(painter: _MiniLoopMark())),
+              const LoopMark(),
               const SizedBox(width: 8),
               Text('Flex this loop',
                   style: AppText.display(15,
@@ -601,33 +599,4 @@ class _FlexLoopButtonState extends State<_FlexLoopButton> {
       ),
     );
   }
-}
-
-/// The LoopRun track mark in black (running track + white runner dot), sized for a pill.
-class _MiniLoopMark extends CustomPainter {
-  const _MiniLoopMark();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 3.0;
-    final r = size.height / 2 - stroke / 2;
-    final track = RRect.fromRectAndRadius(
-      Rect.fromLTWH(
-          stroke / 2, stroke / 2, size.width - stroke, size.height - stroke),
-      Radius.circular(r),
-    );
-    canvas.drawRRect(
-        track,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..color = Colors.black);
-    // runner dot on the top-right bend
-    final dot = Offset(size.width - r * 0.75, r * 0.45 + stroke / 2);
-    canvas.drawCircle(dot, 3.6, Paint()..color = Colors.black);
-    canvas.drawCircle(dot, 2.3, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniLoopMark oldDelegate) => false;
 }
