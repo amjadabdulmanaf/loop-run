@@ -1,7 +1,7 @@
 name: looprun
 description: Generate circular running / walking routes and track your run.
 publish_to: "none"
-version: 1.0.0+4
+version: 1.0.0+5
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
