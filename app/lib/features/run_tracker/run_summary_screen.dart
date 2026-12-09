@@ -142,13 +142,6 @@ class _RunSummaryScreenState extends State<RunSummaryScreen>
               ),
             const SizedBox(height: 20),
             _statsGrid(d),
-            if (d.points.length >= 2) ...[
-              const SizedBox(height: 14),
-              _ShareImageButton(onTap: () => openShareCard(context, d))
-                  .animate()
-                  .fadeIn(delay: 650.ms, duration: 400.ms)
-                  .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
-            ],
             const SizedBox(height: 26),
             if (d.splits.isNotEmpty) ...[
               Text('SPLITS', style: AppText.label()),
@@ -324,6 +317,17 @@ class _RunSummaryScreenState extends State<RunSummaryScreen>
             ),
           ),
         ),
+        if (d.points.length >= 2)
+          Positioned(
+            right: 16,
+            bottom: 10,
+            child: _FlexLoopButton(onTap: () => openShareCard(context, d))
+                .animate()
+                .fadeIn(delay: 900.ms, duration: 400.ms)
+                .slideX(begin: 0.4, end: 0, delay: 900.ms, curve: Curves.easeOutBack)
+                .then(delay: 250.ms)
+                .shimmer(duration: 1300.ms, color: Colors.white.withValues(alpha: 0.7)),
+          ),
       ]),
     );
   }
@@ -531,39 +535,83 @@ class _DoneCircleButton extends StatelessWidget {
   }
 }
 
-/// "Share image" entry point: outlined lime pill under the stats.
-class _ShareImageButton extends StatelessWidget {
-  const _ShareImageButton({required this.onTap});
+/// "Flex this loop ↗": gradient pill on the route map that opens the share poster.
+class _FlexLoopButton extends StatefulWidget {
+  const _FlexLoopButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
+  State<_FlexLoopButton> createState() => _FlexLoopButtonState();
+}
+
+class _FlexLoopButtonState extends State<_FlexLoopButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.lime.withValues(alpha: 0.08),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(25),
-        side: BorderSide(color: AppColors.lime.withValues(alpha: 0.55)),
-      ),
-      child: InkWell(
-        customBorder:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+    return Semantics(
+      button: true,
+      label: 'Share image of this loop',
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
         onTap: () {
           HapticFeedback.lightImpact();
-          onTap();
+          widget.onTap();
         },
-        child: SizedBox(
-          height: 50,
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.auto_awesome_rounded,
-                size: 20, color: AppColors.lime),
-            const SizedBox(width: 10),
-            Text('Share image',
-                style: AppText.display(16,
-                    color: AppColors.lime, weight: FontWeight.w600)),
-          ]),
+        child: AnimatedScale(
+          scale: _pressed ? 0.93 : 1,
+          duration: const Duration(milliseconds: 120),
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.fromLTRB(12, 0, 14, 0),
+            decoration: BoxDecoration(
+              gradient: AppColors.accentGradient,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(color: AppColors.lime.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6)),
+              ],
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const SizedBox(width: 24, height: 16, child: CustomPaint(painter: _MiniLoopMark())),
+              const SizedBox(width: 8),
+              Text('Flex this loop', style: AppText.display(15, color: Colors.black, weight: FontWeight.w600)),
+              const SizedBox(width: 6),
+              const Icon(Icons.north_east_rounded, size: 17, color: Colors.black),
+            ]),
+          ),
         ),
       ),
     );
   }
+}
+
+/// The LoopRun track mark in black (running track + white runner dot), sized for a pill.
+class _MiniLoopMark extends CustomPainter {
+  const _MiniLoopMark();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 3.0;
+    final r = size.height / 2 - stroke / 2;
+    final track = RRect.fromRectAndRadius(
+      Rect.fromLTWH(stroke / 2, stroke / 2, size.width - stroke, size.height - stroke),
+      Radius.circular(r),
+    );
+    canvas.drawRRect(
+        track,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..color = Colors.black);
+    // runner dot on the top-right bend
+    final dot = Offset(size.width - r * 0.75, r * 0.45 + stroke / 2);
+    canvas.drawCircle(dot, 3.6, Paint()..color = Colors.black);
+    canvas.drawCircle(dot, 2.3, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniLoopMark oldDelegate) => false;
 }
