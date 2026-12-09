@@ -76,6 +76,10 @@ flutter test   # tracking engine, GPX export/import, tile maths, tile fallback, 
 
 **After the run**
 - Summary: map replay, stats, splits, **GPX export** (share), **delete**.
+- **Share image**: a poster of the loop (drawn as artwork, no map) with distance, time, pace,
+  km-split bars and LoopRun branding. Story (1080×1920) or Square (1080×1080), five colour accents,
+  **Hide start area** (on by default: trims 200 m at each end so a home address can't be read).
+  Share to any app or save to `Pictures/LoopRun`.
 - **Upload to Strava** (free, manual): saves `Download/LoopRun/LoopRun_<date>.gpx`, opens
   strava.com's upload page with a 3-step guide; "I've uploaded it" marks it (STRAVA ✓ in History).
 - History: weekly total, all activities, swipe left or long-press to delete; Settings (tune icon):
@@ -121,6 +125,7 @@ lib/
       voice_coach.dart, voice_phrases.dart
     history/                     activities list + settings sheet
     strava/strava_widgets.dart   Upload to Strava card + guide
-android/.../MainActivity.kt      "save to Downloads" (MediaStore) for the Strava flow
+    share_card/                  share poster: route art, poster layouts, preview/share screen
+android/.../MainActivity.kt      MediaStore saves: GPX to Download/LoopRun, images to Pictures/LoopRun
 assets/fonts/                    bundled Inter + Space Grotesk (Latin subset, OFL), declared in pubspec.yaml
 ```

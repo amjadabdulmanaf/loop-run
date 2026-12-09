@@ -13,6 +13,7 @@ import '../../core/widgets/confirm_delete.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/gradient_action_button.dart';
 import '../../data/run_database.dart';
+import '../share_card/share_card_screen.dart';
 import '../strava/strava_widgets.dart';
 import 'activity_gpx.dart';
 
@@ -141,6 +142,13 @@ class _RunSummaryScreenState extends State<RunSummaryScreen>
               ),
             const SizedBox(height: 20),
             _statsGrid(d),
+            if (d.points.length >= 2) ...[
+              const SizedBox(height: 14),
+              _ShareImageButton(onTap: () => openShareCard(context, d))
+                  .animate()
+                  .fadeIn(delay: 650.ms, duration: 400.ms)
+                  .slideY(begin: 0.3, end: 0, curve: Curves.easeOutCubic),
+            ],
             const SizedBox(height: 26),
             if (d.splits.isNotEmpty) ...[
               Text('SPLITS', style: AppText.label()),
@@ -322,7 +330,7 @@ class _RunSummaryScreenState extends State<RunSummaryScreen>
 
   Widget _statsGrid(ActivityDetail d) {
     final a = d.activity;
-    final climb = _elevationGain(d.points);
+    final climb = elevationGainM(d.points);
     final tiles = <Widget>[
       _StatTile(
           label: 'DISTANCE',
@@ -360,31 +368,6 @@ class _RunSummaryScreenState extends State<RunSummaryScreen>
                   curve: Curves.easeOutCubic),
       ],
     );
-  }
-
-  double _elevationGain(List<StoredPoint> pts) {
-    final alts = [
-      for (final p in pts)
-        if (p.altitude != null) p.altitude!
-    ];
-    if (alts.length < 5) return 0;
-    // 5-point moving average to tame GPS altitude noise
-    final smooth = <double>[];
-    for (var i = 0; i < alts.length; i++) {
-      final lo = (i - 2).clamp(0, alts.length - 1).toInt(),
-          hi = (i + 2).clamp(0, alts.length - 1).toInt();
-      var sum = 0.0;
-      for (var j = lo; j <= hi; j++) {
-        sum += alts[j];
-      }
-      smooth.add(sum / (hi - lo + 1));
-    }
-    var gain = 0.0;
-    for (var i = 1; i < smooth.length; i++) {
-      final dz = smooth[i] - smooth[i - 1];
-      if (dz > 0) gain += dz;
-    }
-    return gain;
   }
 
   Widget _splits(List<StoredSplit> splits) {
@@ -542,6 +525,40 @@ class _DoneCircleButton extends StatelessWidget {
             child:
                 const Icon(Icons.check_rounded, color: Colors.black, size: 26),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Share image" entry point: outlined lime pill under the stats.
+class _ShareImageButton extends StatelessWidget {
+  const _ShareImageButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.lime.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(25),
+        side: BorderSide(color: AppColors.lime.withValues(alpha: 0.55)),
+      ),
+      child: InkWell(
+        customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: SizedBox(
+          height: 50,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.auto_awesome_rounded, size: 20, color: AppColors.lime),
+            const SizedBox(width: 10),
+            Text('Share image',
+                style: AppText.display(16, color: AppColors.lime, weight: FontWeight.w600)),
+          ]),
         ),
       ),
     );

@@ -33,4 +33,25 @@ class Downloads {
       subject: subject,
     ));
   }
+
+  /// Saves a PNG to Pictures/LoopRun (shows up in Photos / Gallery).
+  /// Returns the visible path, or null if that isn't possible on this device.
+  static Future<String?> saveImage(String name, Uint8List png) async {
+    if (!Platform.isAndroid) return null;
+    try {
+      return await _channel.invokeMethod<String>('saveImage', {'name': name, 'bytes': png});
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Opens the share sheet (Instagram, WhatsApp, …) with a PNG.
+  static Future<void> shareImage(String name, Uint8List png, {String? text}) async {
+    final file = File(p.join((await getTemporaryDirectory()).path, name));
+    await file.writeAsBytes(png);
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile(file.path, mimeType: 'image/png')],
+      text: text,
+    ));
+  }
 }

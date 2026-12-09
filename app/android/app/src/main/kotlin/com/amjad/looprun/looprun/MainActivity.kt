@@ -28,6 +28,19 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    "saveImage" -> {
+                        val name = call.argument<String>("name")
+                        val bytes = call.argument<ByteArray>("bytes")
+                        if (name == null || bytes == null) {
+                            result.error("BAD_ARGS", "name and bytes are required", null)
+                        } else {
+                            try {
+                                result.success(saveImage(name, bytes))
+                            } catch (e: Exception) {
+                                result.error("SAVE_FAILED", e.message, null)
+                            }
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -54,5 +67,27 @@ class MainActivity : FlutterActivity() {
         if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Could not create Download/LoopRun")
         File(dir, name).writeBytes(bytes)
         return "Download/LoopRun/$name"
+    }
+
+    /** Saves a PNG to Pictures/LoopRun so it appears in the gallery. */
+    private fun saveImage(name: String, bytes: ByteArray): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/LoopRun")
+            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("Could not create the image")
+            contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                ?: throw IllegalStateException("Could not write the image")
+            return "Pictures/LoopRun"
+        }
+        // Android 9 and older need storage permission; the app offers Share if this fails.
+        @Suppress("DEPRECATION")
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "LoopRun")
+        if (!dir.exists() && !dir.mkdirs()) throw IllegalStateException("Could not create Pictures/LoopRun")
+        File(dir, name).writeBytes(bytes)
+        return "Pictures/LoopRun"
     }
 }
