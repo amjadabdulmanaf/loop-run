@@ -336,7 +336,8 @@ class TrackingEngine {
     if (!_loopComplete && m.lengthM > 0) {
       final progress = _routeDone / m.lengthM;
       if (progress >= config.loopCompleteProgress &&
-          (haversineM(f.point, m.points.first) <= config.loopCompleteRadiusM || progress >= 0.995)) {
+          (haversineM(f.point, m.points.first) <= config.loopCompleteRadiusM ||
+              progress >= 0.995)) {
         _loopComplete = true;
         onLoopComplete?.call();
       }

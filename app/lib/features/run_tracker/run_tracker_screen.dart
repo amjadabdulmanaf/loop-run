@@ -458,7 +458,9 @@ class _RunTrackerScreenState extends State<RunTrackerScreen>
                   .fadeIn(duration: 300.ms)
                   .slideY(begin: 0.5, end: 0, curve: Curves.easeOutBack)
                   .then()
-                  .shimmer(duration: 1200.ms, color: AppColors.lime.withValues(alpha: 0.35)),
+                  .shimmer(
+                      duration: 1200.ms,
+                      color: AppColors.lime.withValues(alpha: 0.35)),
             ),
         ]),
       ),
@@ -668,7 +670,10 @@ class _SplitToast extends StatelessWidget {
 
 /// Slides up when the planned loop is done: celebrate, then finish or keep going.
 class _LoopCompleteCard extends StatelessWidget {
-  const _LoopCompleteCard({required this.countdown, required this.onFinish, required this.onKeepGoing});
+  const _LoopCompleteCard(
+      {required this.countdown,
+      required this.onFinish,
+      required this.onKeepGoing});
 
   /// Seconds left before auto-finish, or null when auto-finish is off.
   final int? countdown;
@@ -684,20 +689,30 @@ class _LoopCompleteCard extends StatelessWidget {
         color: AppColors.surface.withValues(alpha: 0.97),
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: AppColors.lime.withValues(alpha: 0.6)),
-        boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.25), blurRadius: 30)],
+        boxShadow: [
+          BoxShadow(
+              color: AppColors.lime.withValues(alpha: 0.25), blurRadius: 30)
+        ],
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           const LoopMark(color: AppColors.lime, width: 36)
               .animate(onPlay: (c) => c.repeat(reverse: true))
-              .scaleXY(begin: 1, end: 1.12, duration: 700.ms, curve: Curves.easeInOut),
+              .scaleXY(
+                  begin: 1,
+                  end: 1.12,
+                  duration: 700.ms,
+                  curve: Curves.easeInOut),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Loop complete!', style: AppText.display(24)),
               const SizedBox(height: 4),
               Text(
-                n == null ? 'Nice work. Finish now or keep going.' : 'Finishing in $n s…',
+                n == null
+                    ? 'Nice work. Finish now or keep going.'
+                    : 'Finishing in $n s…',
                 style: AppText.body(color: AppColors.textSecondary, size: 13),
               ),
             ]),
@@ -731,15 +746,20 @@ class _LoopCompleteCard extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.textPrimary,
                   side: const BorderSide(color: AppColors.border, width: 1.5),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(29)),
                 ),
-                child: Text('Keep going', style: AppText.display(16, weight: FontWeight.w600)),
+                child: Text('Keep going',
+                    style: AppText.display(16, weight: FontWeight.w600)),
               ),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: GradientActionButton(label: 'Finish', icon: Icons.check_rounded, onPressed: onFinish),
+            child: GradientActionButton(
+                label: 'Finish',
+                icon: Icons.check_rounded,
+                onPressed: onFinish),
           ),
         ]),
       ]),

@@ -421,10 +421,12 @@ class _SettingsSheet extends StatelessWidget {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   activeThumbColor: AppColors.lime,
-                  title: Text('Auto-finish at loop end', style: AppText.body(size: 16)),
+                  title: Text('Auto-finish at loop end',
+                      style: AppText.body(size: 16)),
                   subtitle: Text(
                       'Back at the start of a planned loop: finish after a 10 s countdown',
-                      style: AppText.body(color: AppColors.textSecondary, size: 12)),
+                      style: AppText.body(
+                          color: AppColors.textSecondary, size: 12)),
                   value: settings.autoFinish,
                   onChanged: (v) {
                     HapticFeedback.selectionClick();

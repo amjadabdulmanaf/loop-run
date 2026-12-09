@@ -108,9 +108,13 @@ class RunSession extends ChangeNotifier {
       }
       ..onLoopComplete = () {
         HapticFeedback.heavyImpact();
-        Future.delayed(const Duration(milliseconds: 180), HapticFeedback.heavyImpact);
-        Future.delayed(const Duration(milliseconds: 360), HapticFeedback.heavyImpact);
-        voice.say(AppSettings.instance.autoFinish ? VoicePhrases.loopDoneFinishing : VoicePhrases.loopDone);
+        Future.delayed(
+            const Duration(milliseconds: 180), HapticFeedback.heavyImpact);
+        Future.delayed(
+            const Duration(milliseconds: 360), HapticFeedback.heavyImpact);
+        voice.say(AppSettings.instance.autoFinish
+            ? VoicePhrases.loopDoneFinishing
+            : VoicePhrases.loopDone);
         _events.add(LoopCompleteEvent());
       }
       ..onAutoPauseChanged = (p) {
