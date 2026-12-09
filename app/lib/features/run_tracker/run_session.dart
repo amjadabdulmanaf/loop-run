@@ -21,6 +21,9 @@ class SplitEvent extends RunEvent {
   final Split split;
 }
 
+/// The planned loop was completed (back at the start).
+class LoopCompleteEvent extends RunEvent {}
+
 class ErrorEvent extends RunEvent {
   ErrorEvent(this.message);
   final String message;
@@ -48,7 +51,6 @@ class RunSession extends ChangeNotifier {
   final TrackingEngine engine;
   final VoiceCoach voice;
   bool _saidHalfway = false;
-  bool _saidLoopDone = false;
   final _db = RunDatabase.instance;
   final _events = StreamController<RunEvent>.broadcast();
 
@@ -104,6 +106,13 @@ class RunSession extends ChangeNotifier {
           voice.say(VoicePhrases.backOnRoute);
         }
       }
+      ..onLoopComplete = () {
+        HapticFeedback.heavyImpact();
+        Future.delayed(const Duration(milliseconds: 180), HapticFeedback.heavyImpact);
+        Future.delayed(const Duration(milliseconds: 360), HapticFeedback.heavyImpact);
+        voice.say(AppSettings.instance.autoFinish ? VoicePhrases.loopDoneFinishing : VoicePhrases.loopDone);
+        _events.add(LoopCompleteEvent());
+      }
       ..onAutoPauseChanged = (p) {
         HapticFeedback.mediumImpact();
         voice.say(p ? VoicePhrases.autoPaused : VoicePhrases.resumed);
@@ -115,10 +124,6 @@ class RunSession extends ChangeNotifier {
         if (!_saidHalfway && s.progress >= 0.5) {
           _saidHalfway = true;
           voice.say(VoicePhrases.halfway);
-        }
-        if (!_saidLoopDone && s.progress >= 0.97) {
-          _saidLoopDone = true;
-          voice.say(VoicePhrases.loopDone);
         }
       }
       if (!_disposed) notifyListeners();

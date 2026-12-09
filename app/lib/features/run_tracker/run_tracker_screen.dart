@@ -9,11 +9,14 @@ import 'package:latlong2/latlong.dart';
 import '../../core/format.dart';
 import '../../core/map_animator.dart';
 import '../../core/map_tiles.dart';
+import '../../core/settings.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/glass_icon_button.dart';
+import '../../core/widgets/gradient_action_button.dart';
 import '../../core/widgets/hold_to_confirm_button.dart';
 import '../../core/widgets/pulsing_marker.dart';
 import '../route_planner/loop_models.dart';
+import '../share_card/loop_mark.dart';
 import 'engine/geo.dart';
 import 'engine/tracking_engine.dart';
 import 'run_session.dart';
@@ -65,6 +68,11 @@ class _RunTrackerScreenState extends State<RunTrackerScreen>
   String? _startError;
   Split? _lastSplit;
   Timer? _splitTimer;
+
+  /// "Loop complete" card; [_countdown] is set while auto-finish counts down.
+  bool _loopDone = false;
+  int? _countdown;
+  Timer? _finishTimer;
   LatLng? _lastCentered;
 
   // Map geometry cached between frames (the screen rebuilds every second).
@@ -94,6 +102,7 @@ class _RunTrackerScreenState extends State<RunTrackerScreen>
     _session.removeListener(_onSnapshot);
     _eventsSub?.cancel();
     _splitTimer?.cancel();
+    _finishTimer?.cancel();
     _mover.dispose();
     _session.dispose();
     super.dispose();
@@ -129,10 +138,49 @@ class _RunTrackerScreenState extends State<RunTrackerScreen>
         _splitTimer = Timer(const Duration(seconds: 4), () {
           if (mounted) setState(() => _lastSplit = null);
         });
+      case LoopCompleteEvent():
+        _onLoopComplete();
       case ErrorEvent(:final message):
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+
+  /// Shows the "Loop complete" card and, if enabled, finishes after 10 s.
+  /// A plain Timer (not an animation) so it also runs with the screen off.
+  void _onLoopComplete() {
+    final auto = AppSettings.instance.autoFinish;
+    setState(() {
+      _loopDone = true;
+      _countdown = auto ? 10 : null;
+    });
+    if (!auto) return;
+    _finishTimer?.cancel();
+    _finishTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      final left = (_countdown ?? 0) - 1;
+      setState(() => _countdown = left);
+      if (left <= 0) {
+        t.cancel();
+        _saveAndShowSummary();
+      }
+    });
+  }
+
+  void _keepGoing() {
+    _finishTimer?.cancel();
+    setState(() {
+      _loopDone = false;
+      _countdown = null;
+    });
+  }
+
+  void _finishLoopNow() {
+    _finishTimer?.cancel();
+    _saveAndShowSummary();
   }
 
   Future<void> _finish() async {
@@ -168,6 +216,13 @@ class _RunTrackerScreenState extends State<RunTrackerScreen>
         return;
       }
     }
+    await _saveAndShowSummary(alreadyFinishing: true);
+  }
+
+  /// Stops tracking, saves the activity and opens the celebration summary.
+  Future<void> _saveAndShowSummary({bool alreadyFinishing = false}) async {
+    if (_finishing && !alreadyFinishing) return;
+    _finishing = true;
     final id = await _session.finish();
     if (!mounted) return;
     if (id == null) {
@@ -384,10 +439,27 @@ class _RunTrackerScreenState extends State<RunTrackerScreen>
               ),
             ),
           ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: KeyedSubtree(key: _controlsKey, child: _controls(status)),
-          ),
+          if (!_loopDone)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: KeyedSubtree(key: _controlsKey, child: _controls(status)),
+            )
+          else
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 20 + MediaQuery.of(context).padding.bottom,
+              child: _LoopCompleteCard(
+                countdown: _countdown,
+                onFinish: _finishLoopNow,
+                onKeepGoing: _keepGoing,
+              )
+                  .animate()
+                  .fadeIn(duration: 300.ms)
+                  .slideY(begin: 0.5, end: 0, curve: Curves.easeOutBack)
+                  .then()
+                  .shimmer(duration: 1200.ms, color: AppColors.lime.withValues(alpha: 0.35)),
+            ),
         ]),
       ),
     );
@@ -590,6 +662,87 @@ class _SplitToast extends StatelessWidget {
                     style: AppText.display(17, color: Colors.black)),
               ]),
             ),
+    );
+  }
+}
+
+/// Slides up when the planned loop is done: celebrate, then finish or keep going.
+class _LoopCompleteCard extends StatelessWidget {
+  const _LoopCompleteCard({required this.countdown, required this.onFinish, required this.onKeepGoing});
+
+  /// Seconds left before auto-finish, or null when auto-finish is off.
+  final int? countdown;
+  final VoidCallback onFinish;
+  final VoidCallback onKeepGoing;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = countdown;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+        color: AppColors.surface.withValues(alpha: 0.97),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: AppColors.lime.withValues(alpha: 0.6)),
+        boxShadow: [BoxShadow(color: AppColors.lime.withValues(alpha: 0.25), blurRadius: 30)],
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          const LoopMark(color: AppColors.lime, width: 36)
+              .animate(onPlay: (c) => c.repeat(reverse: true))
+              .scaleXY(begin: 1, end: 1.12, duration: 700.ms, curve: Curves.easeInOut),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Loop complete!', style: AppText.display(24)),
+              const SizedBox(height: 4),
+              Text(
+                n == null ? 'Nice work. Finish now or keep going.' : 'Finishing in $n s…',
+                style: AppText.body(color: AppColors.textSecondary, size: 13),
+              ),
+            ]),
+          ),
+          if (n != null)
+            SizedBox(
+              width: 46,
+              height: 46,
+              child: Stack(alignment: Alignment.center, children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: n / 10),
+                  duration: const Duration(milliseconds: 900),
+                  builder: (_, v, __) => CircularProgressIndicator(
+                    value: v,
+                    strokeWidth: 4,
+                    color: AppColors.lime,
+                    backgroundColor: AppColors.surfaceHigh,
+                  ),
+                ),
+                Text('$n', style: AppText.display(18, color: AppColors.lime)),
+              ]),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          Expanded(
+            child: SizedBox(
+              height: 58,
+              child: OutlinedButton(
+                onPressed: onKeepGoing,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.textPrimary,
+                  side: const BorderSide(color: AppColors.border, width: 1.5),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29)),
+                ),
+                child: Text('Keep going', style: AppText.display(16, weight: FontWeight.w600)),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: GradientActionButton(label: 'Finish', icon: Icons.check_rounded, onPressed: onFinish),
+          ),
+        ]),
+      ]),
     );
   }
 }

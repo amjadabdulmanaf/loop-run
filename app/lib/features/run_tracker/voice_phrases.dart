@@ -55,6 +55,7 @@ class VoicePhrases {
   static const backOnRoute = 'Back on route.';
   static const halfway = 'Halfway there. Keep it up.';
   static const loopDone = 'Loop complete. Great work.';
+  static const loopDoneFinishing = 'Loop complete. Great work. Finishing in 10 seconds.';
   static const paused = 'Paused.';
   static const resumed = 'Resumed.';
   static const autoPaused = 'Auto paused.';

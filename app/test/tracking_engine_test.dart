@@ -178,6 +178,39 @@ void main() {
       h.runNorth(0, 3, 10); // 30 m along the first side
       expect(h.engine.snapshot.progress, closeTo(30 / 1000, 0.01));
     });
+
+    test('loop complete fires once, when back at the start', () {
+      final route = <GeoPoint>[
+        for (var m = 0; m <= 250; m += 25) at(m.toDouble(), 0),
+        for (var m = 25; m <= 250; m += 25) at(250, m.toDouble()),
+        for (var m = 225; m >= 0; m -= 25) at(m.toDouble(), 250),
+        for (var m = 225; m >= 0; m -= 25) at(0, m.toDouble()),
+      ];
+      var fired = 0;
+      final h = Harness(route: route)..engine.start();
+      h.engine.onLoopComplete = () => fired++;
+      h.fix(at(0));
+      // walk the square at 3 m/s
+      final path = <GeoPoint>[
+        for (var m = 3; m <= 250; m += 3) at(m.toDouble(), 0),
+        for (var m = 3; m <= 250; m += 3) at(250, m.toDouble()),
+        for (var m = 247; m >= 0; m -= 3) at(m.toDouble(), 250),
+      ];
+      for (final p in path) {
+        h.fix(p, speed: 3);
+      }
+      expect(fired, 0); // three sides done, far from the start
+      expect(h.engine.loopComplete, isFalse);
+      for (var m = 247; m >= 0; m -= 3) {
+        h.fix(at(0, m.toDouble()), speed: 3);
+      }
+      expect(fired, 1);
+      expect(h.engine.loopComplete, isTrue);
+      for (var m = 3; m <= 30; m += 3) {
+        h.fix(at(m.toDouble(), 0), speed: 3); // keeps going: no second event
+      }
+      expect(fired, 1);
+    });
   });
 
   group('RouteMatcher', () {

@@ -72,6 +72,9 @@ flutter test   # tracking engine, GPX export/import, tile maths, tile fallback, 
 - Live distance, time, pace, average pace, GPS quality, loop progress.
 - Off-route alert (>40 m for 8 s, clears under 25 m), km splits, **voice coach** (mute on the run screen).
 - Finish = pause, then hold the finish button.
+- **Loop complete**: back within 35 m of the start with 97% of a planned loop done (or 99.5% anywhere),
+  a "Loop complete!" card + voice + haptics; auto-finishes after a 10 s countdown (works with the
+  screen off) unless you tap **Keep going**. Toggle "Auto-finish at loop end" in Settings.
 - Every point is saved immediately to SQLite; a killed app leaves an "interrupted" activity.
 
 **After the run**
@@ -83,7 +86,7 @@ flutter test   # tracking engine, GPX export/import, tile maths, tile fallback, 
 - **Upload to Strava** (free, manual): saves `Download/LoopRun/LoopRun_<date>.gpx`, opens
   strava.com's upload page with a 3-step guide; "I've uploaded it" marks it (STRAVA ✓ in History).
 - History: weekly total, all activities, swipe left or long-press to delete; Settings (tune icon):
-  voice coach and auto-pause defaults.
+  voice coach, auto-pause and auto-finish defaults.
 
 **Maps**
 - Tiles: CARTO dark (with `CARTO_KEY`), automatic fallback to OpenStreetMap / OSM France in a gray

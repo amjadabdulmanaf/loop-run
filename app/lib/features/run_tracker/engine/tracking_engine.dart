@@ -44,6 +44,8 @@ class TrackingConfig {
     this.offRouteAfter = const Duration(seconds: 8),
     this.paceWindow = const Duration(seconds: 30),
     this.splitM = 1000,
+    this.loopCompleteProgress = 0.97,
+    this.loopCompleteRadiusM = 35,
   });
 
   final double maxAccuracyM;
@@ -59,6 +61,12 @@ class TrackingConfig {
   final Duration offRouteAfter;
   final Duration paceWindow;
   final double splitM;
+
+  /// A planned loop counts as complete once this much of it is done and the
+  /// runner is back within [loopCompleteRadiusM] of the start (or almost all
+  /// of the loop is done, in case GPS never gets that close to the start).
+  final double loopCompleteProgress;
+  final double loopCompleteRadiusM;
 }
 
 enum RunStatus { idle, running, paused, autoPaused, finished }
@@ -142,6 +150,7 @@ class TrackingEngine {
   void Function(Split split)? onSplit;
   void Function(bool offRoute)? onOffRouteChanged;
   void Function(bool autoPaused)? onAutoPauseChanged;
+  void Function()? onLoopComplete;
 
   RunStatus _status = RunStatus.idle;
   DateTime? _startedAt;
@@ -158,12 +167,14 @@ class TrackingEngine {
   DateTime? _slowSince;
   int _jumps = 0;
   bool _offRoute = false;
+  bool _loopComplete = false;
   DateTime? _offSince;
   double? _offRouteM;
   double _routeDone = 0;
 
   Stream<RunSnapshot> get snapshots => _controller.stream;
   RunStatus get status => _status;
+  bool get loopComplete => _loopComplete;
   DateTime? get endedAt => _endedAt;
 
   /// Recorded track (read-only). [TrackPoint.segment] changes at manual pauses.
@@ -320,6 +331,15 @@ class TrackingEngine {
         windowed.distanceM <= config.offRouteM &&
         windowed.alongM > _routeDone) {
       _routeDone = windowed.alongM;
+    }
+
+    if (!_loopComplete && m.lengthM > 0) {
+      final progress = _routeDone / m.lengthM;
+      if (progress >= config.loopCompleteProgress &&
+          (haversineM(f.point, m.points.first) <= config.loopCompleteRadiusM || progress >= 0.995)) {
+        _loopComplete = true;
+        onLoopComplete?.call();
+      }
     }
 
     final off = global.distanceM;

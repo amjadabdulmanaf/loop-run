@@ -10,6 +10,9 @@ class AppSettings extends ChangeNotifier {
   bool voice = true;
   bool autoPause = true;
 
+  /// Finish automatically (after a short countdown) when a planned loop is completed.
+  bool autoFinish = true;
+
   /// Last known position, so the map can open there instantly next launch.
   double? lastLat;
   double? lastLon;
@@ -19,6 +22,7 @@ class AppSettings extends ChangeNotifier {
       _prefs = await SharedPreferences.getInstance();
       voice = _prefs!.getBool('voice') ?? true;
       autoPause = _prefs!.getBool('autoPause') ?? true;
+      autoFinish = _prefs!.getBool('autoFinish') ?? true;
       lastLat = _prefs!.getDouble('lastLat');
       lastLon = _prefs!.getDouble('lastLon');
     } catch (_) {
@@ -43,5 +47,11 @@ class AppSettings extends ChangeNotifier {
     autoPause = v;
     notifyListeners();
     await _prefs?.setBool('autoPause', v);
+  }
+
+  Future<void> setAutoFinish(bool v) async {
+    autoFinish = v;
+    notifyListeners();
+    await _prefs?.setBool('autoFinish', v);
   }
 }
